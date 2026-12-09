@@ -1,0 +1,129 @@
+using System;
+using TMPro;
+using UnityEngine;
+using WayGuide.Core;
+using WayGuide.Data;
+using WayGuide.UI;
+
+namespace WayGuide.Buildings
+{
+    public sealed class BuildingView : ExplorationView
+    {
+        [SerializeField] private BuildingDefinition definition;
+        [SerializeField] private FloorPresentation[] floors;
+        [SerializeField] private LayerMask selectionLayers;
+        [SerializeField] private TMP_Text title;
+        [SerializeField] private TMP_Text hint;
+        [SerializeField] private GameObject individualControls;
+        [SerializeField] private Transform selectorContent;
+        [SerializeField] private FloorSelectorEntry selectorPrefab;
+        [SerializeField, Range(.02f, .25f)] private float floorGap = .09f;
+        [SerializeField, Min(.1f)] private float scrollSensitivity = 1;
+        [SerializeField, Min(0)] private float scrollInertia = 7;
+        private FloorSelectorEntry[] entries;
+        private OverviewLayout layout;
+        private float scroll, scrollVelocity, aspect;
+        private bool ready;
+        public FloorPresentation[] Floors => floors;
+        public bool IsOverview { get; private set; }
+        public FloorPresentation SelectedFloor { get; private set; }
+        public OverviewLayout Layout => layout;
+        public float Scroll => scroll;
+        private void Start()
+        {
+            Array.Sort(floors, (a, b) => a.Level.CompareTo(b.Level));
+            entries = new FloorSelectorEntry[floors.Length];
+            for (int i = floors.Length - 1; i >= 0; i--)
+            {
+                var floor = floors[i]; floor.Initialize();
+                entries[i] = Instantiate(selectorPrefab, selectorContent);
+                entries[i].Bind(floor.DisplayName, () => SelectFloor(floor));
+            }
+            ready = true; EnterOverview();
+        }
+        private void OnEnable()
+        { gestures.Dragged += Drag; gestures.Zoomed += Zoom; gestures.Tapped += Tap; gestures.GestureBegan += StopMotion; }
+        private void OnDisable()
+        { gestures.Dragged -= Drag; gestures.Zoomed -= Zoom; gestures.Tapped -= Tap; gestures.GestureBegan -= StopMotion; }
+        private void StopMotion() { scrollVelocity = 0; cameraRig.StopMotion(); }
+        public void BackToCampus() { if (Flow != null) Flow.ReturnToCampus(); }
+        public void ShowOverview()
+        {
+            if (!ready || (Flow != null && Flow.Busy)) return;
+            EnterOverview();
+        }
+        private void EnterOverview()
+        {
+            IsOverview = true; SelectedFloor = null; individualControls.SetActive(false);
+            title.text = definition.DisplayName + " · All floors";
+            hint.text = "Drag vertically · Tap a floor to explore";
+            cameraRig.MovementEnabled = false; cameraRig.StopMotion(); gestures.Cancel(); scrollVelocity = 0;
+            RebuildOverview();
+        }
+        private void RebuildOverview()
+        {
+            var bounds = new Bounds[floors.Length];
+            for (int i = 0; i < floors.Length; i++)
+            {
+                floors[i].PresentationRoot.gameObject.SetActive(true); floors[i].RestorePresentation();
+                floors[i].LabelAnchor.gameObject.SetActive(true);
+                bounds[i] = floors[i].WorldBounds;
+                // Reserve label space in the conservative envelope as well as model geometry.
+                bounds[i].Expand(new Vector3(2, 3, 3));
+            }
+            var camera = cameraRig.Camera;
+            camera.transform.rotation = Quaternion.Euler(cameraRig.ViewingAngle, 0, 0); camera.fieldOfView = 45;
+            aspect = camera.aspect;
+            layout = OverviewLayout.Calculate(bounds, camera.transform.rotation, aspect, camera.fieldOfView, floorGap);
+            for (int i = 0; i < floors.Length; i++)
+                floors[i].PresentationRoot.position += camera.transform.up * layout.Offsets[i] - bounds[i].center;
+            scroll = layout.MaxScroll; ApplyOverviewCamera();
+        }
+        public void SelectFloor(FloorPresentation floor)
+        {
+            if (!ready || (Flow != null && Flow.Busy) || Array.IndexOf(floors, floor) < 0) return;
+            gestures.Cancel(); scrollVelocity = 0; IsOverview = false; SelectedFloor = floor;
+            for (int i = 0; i < floors.Length; i++)
+            {
+                floors[i].RestorePresentation(); floors[i].PresentationRoot.gameObject.SetActive(floors[i] == floor);
+                floors[i].LabelAnchor.gameObject.SetActive(false); entries[i].SetSelected(floors[i] == floor);
+            }
+            title.text = floor.DisplayName; individualControls.SetActive(true);
+            hint.text = "Drag to pan · Pinch or scroll to zoom";
+            cameraRig.MovementEnabled = true; cameraRig.Frame(floor.WorldBounds);
+        }
+        private void Drag(Vector2 from, Vector2 to)
+        {
+            if (!IsOverview) { cameraRig.Pan(from, to); return; }
+            float delta = -(to.y - from.y) / Mathf.Max(1, Screen.height) * ViewHeight() * scrollSensitivity;
+            SetScroll(scroll + delta); scrollVelocity = delta / Mathf.Max(.001f, Time.unscaledDeltaTime);
+        }
+        private float ViewHeight() => 2 * layout.Distance * Mathf.Tan(cameraRig.Camera.fieldOfView * Mathf.Deg2Rad * .5f);
+        private void Zoom(Vector2 anchor, float amount)
+        {
+            if (!IsOverview) { cameraRig.Zoom(anchor, amount); return; }
+            // Touch zoom is deliberately ignored in overview; wheel still scrolls.
+            if (!gestures.Interacting) { SetScroll(scroll + amount * ViewHeight() * scrollSensitivity); scrollVelocity = 0; }
+        }
+        public void SetScroll(float value)
+        { scroll = Mathf.Clamp(value, layout.MinScroll, layout.MaxScroll); ApplyOverviewCamera(); }
+        private void ApplyOverviewCamera()
+        { var camera = cameraRig.Camera; camera.transform.position = camera.transform.up * scroll - camera.transform.forward * layout.Distance; }
+        protected override void Update()
+        {
+            base.Update(); if (!ready) return;
+            if (Mathf.Abs(aspect - cameraRig.Camera.aspect) > .001f)
+            { if (IsOverview) RebuildOverview(); else { aspect = cameraRig.Camera.aspect; cameraRig.Frame(SelectedFloor.WorldBounds); } }
+            if (!IsOverview || !gestures.enabled || gestures.Interacting) return;
+            if (scrollInertia <= 0) { scrollVelocity = 0; return; }
+            float decay = Mathf.Exp(-scrollInertia * Time.unscaledDeltaTime);
+            SetScroll(scroll + scrollVelocity * (1 - decay) / scrollInertia); scrollVelocity *= decay;
+            if (scroll <= layout.MinScroll || scroll >= layout.MaxScroll) scrollVelocity = 0;
+        }
+        private void Tap(Vector2 position)
+        {
+            if (!IsOverview || !Physics.Raycast(cameraRig.Camera.ScreenPointToRay(position), out var hit, 1000, selectionLayers)) return;
+            foreach (var floor in floors) if (floor.Owns(hit.collider)) { SelectFloor(floor); return; }
+        }
+    }
+}

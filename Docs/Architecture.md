@@ -1,9 +1,89 @@
 # WayGuide architecture
 
-## Implemented in M0
+## Implemented in M1
+
+The M0 assembly boundaries remain. `ApplicationBootstrap` still owns startup and the 60 FPS
+target; after loading Campus it attaches the content view to the saved `SceneFlow` component.
+SceneFlow, one Input System EventSystem, loading overlay and error message live in Bootstrap.
+No singleton, service locator or independent Addressables architecture is introduced.
+
+### Input and camera
+
+`PointerGestures` polls the installed Input System, checks blocking uGUI using cached
+EventSystem raycast data, and emits pointer drag, logarithmic zoom, press/release and tap
+events. `GestureClassifier` uses travel normalized by the smaller screen dimension and
+unscaled duration. Pinch participation, finger-count changes, cancelled input and UI starts
+suppress selection. Mode changes require all pointers to release before input resumes.
+There are no keyboard movement bindings or twist rotation. Existing template actions are preserved.
+
+`MapCamera` maps pointer rays to a horizontal focus plane for panning and cursor/midpoint
+zoom anchoring. It uses exponential smoothing and analytically integrated exponential inertia,
+rectangular focus limits, configurable angle/distance limits and bounds-based framing.
+Campus and interior instances have independent serialized settings. CameraState captures
+focus and distance; reset and entry approach are short unscaled-time animations.
+
+### Content lifecycle
+
+`ExplorationView` holds explicit camera, listener, gesture and Canvas references. CampusView
+owns building raycasts and unavailable messaging; BuildingView owns floor presentation modes.
+SceneFlow captures campus state before approach, blocks input, fades to a saved overlay,
+disables source camera/listener/Canvas, loads the destination additively, binds it, sets it
+active and unloads the source. It then fades out and unblocks interaction. Only Bootstrap
+has an EventSystem. Busy rejects duplicate requests, and view subscriptions are balanced.
+
+Invalid/missing scene paths are rejected with a dismissible persistent message. If a load
+throws or produces no ExplorationView, the partial destination is unloaded and the retained
+source is made visible and interactive again, with its pre-entry camera restored. Loading
+cannot be cancelled. The coordinator awaits Unity's asynchronous operation; there is no
+artificial timeout that would pretend to cancel an engine load still in progress.
+Successful return restores Campus camera state and emits ReturnedToCampus, an integration
+point for M2 session cleanup; no navigation-session implementation exists yet.
+
+### Building and floor identity
+
+`BuildingDefinition` is the single source of building ID, display name, support flag and
+scene path, shared by campus selection and the interior view. `SelectableBuilding` adds
+scene-specific colliders, label anchor, renderers and a saved perimeter outline. Tint uses
+MaterialPropertyBlock, leaving shared materials intact. The outline is a lightweight ground
+perimeter, not an expensive postprocessing silhouette. Label visibility has a future settings hook.
+
+`FloorPresentation` keeps stable ID/name/order, model/presentation/navigation roots, colliders,
+label anchor and optional manual bounds. Bounds are cached once from model renderers.
+FixedNavigationSpace is a sibling of Presentation, never its child. Visual hits convert with
+`navigationRoot.TransformPoint(presentationRoot.InverseTransformPoint(hit))`. This prepares
+coordinate registration only; per-floor NavMesh query isolation remains an M2 requirement.
+
+### Perspective overview layout
+
+Floors are sorted by level, ascending in data and descending in the selector. Their model
+centers share camera-space depth while their presentation roots are offset along camera up.
+`OverviewLayout` projects all eight conservative bounds corners, reserves label clearance,
+and iteratively spaces neighboring floors until the configured viewport gap holds at both
+scroll endpoints. Each corner's projected Y is affine in vertical camera displacement; pairwise
+corner separation therefore cannot have a smaller interior minimum than its endpoint minima.
+This accounts for perspective depth, unequal geometry, floor count and aspect ratio.
+
+The camera scrolls parallel to its up vector with fixed perspective/angle/distance. There are
+no floor thumbnails, RenderTextures, extra preview cameras or 3D-overview ScrollRects.
+Scroll limits frame the bottommost and topmost bounds with UI clearance. Initial position
+shows the highest floor. Bounds/layout rebuild only on entering overview or aspect change;
+scrolling updates one camera transform. Pinch is ignored; wheel and vertical drag scroll freely
+with configurable decay and hard clamping. Very large floor counts prioritize separation over
+model size; validate the intended count/aspect during content authoring.
+
+Individual mode restores the chosen presentation root, hides the others, frames its bounds
+and reuses MapCamera. A saved entry prefab is instantiated once per configured floor; only
+the compact selector uses a clamped UI ScrollRect for long lists. It is not the 3D overview.
+Returning to overview rebuilds the same models' layout and starts at the top again.
+
+All geometry, labels and static UI are saved editable objects. uGUI uses a 720×1280 reference
+Canvas, safe-area anchors and temporary bundled TMP Liberation Sans resources. Full theme,
+Inter, localization and settings remain M5.
+
+## M0 foundation (historical implementation)
 
 `WayGuide.Runtime` uses the `WayGuide` root namespace and feature namespaces.
-Currently its only component is `WayGuide.Core.ApplicationBootstrap`. A saved
+At M0 its only component was `WayGuide.Core.ApplicationBootstrap`. A saved
 `Application` GameObject in Bootstrap owns startup: apply the serialized frame-rate
 target (60 by default), load the configured content scene additively if needed, and
 make that content scene active. Bootstrap remains loaded as a scene, rather than
@@ -21,11 +101,11 @@ Runtime has no Editor dependency. `WayGuide.Tests.EditMode` and
 Feature subfolders share Runtime for now; split assemblies only when real dependency
 boundaries justify it. No empty feature classes, generic framework or future services exist.
 
-## Planned scene lifecycle (M1 onward)
+## Approved scene lifecycle contract
 
-Bootstrap will host shared application services and saved persistent blocking loading UI.
-Campus will own exterior presentation, building selection and campus camera state.
-Each supported building will have a content scene. Entering a building blocks interaction,
+Bootstrap hosts shared application infrastructure and saved persistent blocking loading UI.
+Campus owns exterior presentation, building selection and campus camera state.
+Each supported building has a content scene. Entering a building blocks interaction,
 zooms/fades where practical, loads asynchronously and unloads Campus. Loading cannot
 be cancelled. Returning reloads Campus, restores its camera, and clears the previous
 building navigation session. Bootstrap must never be unloaded during those transitions.

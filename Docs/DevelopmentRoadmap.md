@@ -52,4 +52,6 @@ Target a functional prototype by December 10, feature freeze by December 12 and 
 Treat these dates as development targets, not permission to skip verification or architectural requirements.
 
 
-Current authorization: M0 only. Stop after the completion report; M1 requires explicit approval.
+Current authorization: M1 only. M0 was manually verified and approved by the owner.
+M1 implements campus/building exploration, not navigation or a complete POI directory.
+Stop after the M1 completion report; M2 requires explicit approval.

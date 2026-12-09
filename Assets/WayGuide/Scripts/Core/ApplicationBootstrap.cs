@@ -29,6 +29,8 @@ namespace WayGuide.Core
                 contentScene = SceneManager.GetSceneByPath(initialScenePath);
             }
             SceneManager.SetActiveScene(contentScene);
+            var sceneFlow = GetComponent<SceneFlow>();
+            if (sceneFlow != null) sceneFlow.AttachInitial(contentScene);
         }
     }
 }

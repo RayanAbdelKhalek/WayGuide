@@ -1,6 +1,6 @@
 {
   "name": "WayGuide.Editor",
   "rootNamespace": "WayGuide.Editor",
-  "references": ["WayGuide.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+  "references": ["WayGuide.Runtime", "Unity.RenderPipelines.Universal.Runtime", "Unity.InputSystem", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.TextMeshPro.Editor"],
   "includePlatforms": ["Editor"]
 }

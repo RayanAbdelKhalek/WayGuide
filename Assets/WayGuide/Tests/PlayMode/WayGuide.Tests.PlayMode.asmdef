@@ -1,7 +1,7 @@
 {
   "name": "WayGuide.Tests.PlayMode",
   "rootNamespace": "WayGuide.Tests.PlayMode",
-  "references": ["WayGuide.Runtime"],
+  "references": ["WayGuide.Runtime", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem"],
   "optionalUnityReferences": ["TestAssemblies"],
   "autoReferenced": false
 }

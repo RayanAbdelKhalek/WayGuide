@@ -1,5 +1,76 @@
 # Development log
 
+## 2026-12-09 — M1: Campus and building exploration
+
+**Status: Complete for the approved M1 scope.** M0 was manually verified and approved by
+the owner. M2 was not started. No package or Editor upgrade, signing or APK distribution occurred.
+
+### Initial inspection
+
+Read all required project documents and the complete M1 brief. Approved 0da403f is present;
+owner commit 755454e follows it, adding the Android build profile and normalizing the template
+icon. The initial working tree was clean and `git lfs fsck --pointers` passed. The owner saved
+and closed Unity for batch work. Closing saved Android profile compression (-1 → 2) and
+Unity Version Control mode; the compression edit is preserved outside M1, while the required
+Visible Meta Files mode was restored. Unity remains 6000.6.12f1 and package manifests are unchanged.
+
+### Implemented
+
+- Populated existing Campus with editable ground/walkway, supported Eğitim Sarayı and
+  unsupported Library exteriors, billboard labels, selection colliders, property-block tint
+  and lightweight saved footprint outlines.
+- Added BuildingDefinition assets shared between campus and interiors, reusable pointer
+  classification/Input System polling, and reusable bounds-framed perspective MapCamera.
+- Added normalized tap/drag thresholds, one-finger pan, midpoint pinch, cursor zoom,
+  configurable movement limits/smoothing/inertia and animated blocked camera reset.
+- Extended M0 startup with a saved Bootstrap SceneFlow, one persistent EventSystem,
+  blocking loading/fade Canvas and dismissible error panel. Async additive transitions retain
+  Bootstrap and restore campus focus/distance on return; duplicate requests are rejected.
+- Authored three unequal placeholder floor models with rooms, corridors, door openings and
+  staircase areas. Fixed navigation roots remain separate from movable presentation roots.
+- Implemented perspective projected-bounds overview layout, free vertical bounded scrolling,
+  no overview pinch, geometry/name selection, individual-floor pan/zoom, dynamic prefab-based
+  descending floor selector and All floors/Campus controls.
+- Added safe-area Canvas layouts and temporary bundled TMP Essentials/Liberation Sans with
+  its OFL license. No full theme, Inter, settings, localization, POIs or navigation implementation.
+- Updated architecture, decisions, roadmap, instructions, integration guide and testing records.
+
+### Verification and corrections
+
+Final installed-Editor compilation succeeded without WayGuide C# errors/warnings.
+**17 EditMode and 10 PlayMode tests passed; zero failed/skipped.** The original four EditMode
+and two PlayMode M0 tests remain and pass. Tests cover perspective separation at aspect ratios
+0.45, 0.5625 and 0.75, one/three/seven unequal floors, scroll endpoints/intermediate samples,
+coordinate invariance, camera clamping, taps/drags/pinches, complete scene round trip, camera
+restoration, UI blocking, label raycasts, saved button actions and invalid destination recovery.
+
+Initial authoring exposed renamed TMP APIs and asynchronous resource import behavior; fixed
+using the bundled archive and an awaited Editor import. Initial runtime tests found missing
+saved definition references and a release condition that suppressed all taps; corrected both.
+Synthetic input tests explicitly allow input in the unfocused batch Game view and restore
+those settings afterward. A UI-blocking assertion now waits for the newly activated Canvas
+layout before computing its screen position. No tests were removed, disabled or ignored.
+
+Reviewed actual scene/UI captures at 720×1280 and 900×1200. First pass increased label
+readability and reduced selector size; second pass corrected selector child-width layout and
+mode-specific hints. Final captures show readable labels, unclipped selector entries, actual
+floor geometry and separation. Capture RenderTextures exist only in tests, not runtime views.
+All new asset metadata exists and no duplicate GUIDs were found.
+
+### Limits and handoff
+
+No physical Android/Tablet gestures, APK build or measured 60 FPS profiling was performed.
+Scene-load failure recovery is implemented; the invalid-path rejection branch is exercised,
+but forced engine I/O failure during an in-progress load was not injected. Layout uses
+conservative bounds; very large floor counts trade apparent model size for separation.
+Footprint outlines are a documented lightweight alternative to silhouette outlines.
+Recoverable licensing/Hub and installed-package diagnostics remain in batch logs. No new
+application runtime exceptions remain in the final suite. See Testing.md for exact evidence.
+
+M1 commit summary: `feat: implement campus and building exploration (M1)`.
+Its hash is reported in the completion response; no push is performed. The user-saved Android
+profile compression edit remains uncommitted. Stop pending explicit M2 approval.
+
 ## 2026-12-09 — M0: Project foundation
 
 **Status: Complete for the approved M0 scope**, with the non-blocking pre-existing and

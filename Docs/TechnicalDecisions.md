@@ -38,6 +38,9 @@
 
 ## Unresolved or intentionally deferred
 
+M1 implements the camera, selection and floor presentation choices below; these supersede
+the historical M0 statement that camera/floor settings and all UI are deferred.
+
 - Final minimum Android API, release identifier, signing/keystore and release build settings.
 - Exact per-floor NavMesh query isolation strategy and coordinate registration tooling (must be proven in M2).
 - Physical connector costs, snapping tolerances, camera limits/sensitivities and floor overview spacing.
@@ -46,6 +49,28 @@
 - Android status bar/Back/system navigation and safe-area integration, validated on hardware later.
 - Real campus/model dimensions, floor origins, POIs and logo supplied by the owner (M6).
 - Real Eğitim Sarayı has four floors; the later placeholder prototype uses three. Neither is authored in M0.
+
+## M1 implementation decisions within authorization
+
+- Preserve owner commit 755454e after approved 0da403f. It added an Android build profile
+  using the global scene list and normalized the template icon to LFS without changing bytes.
+- Preserve the separately saved Android profile compression change outside the feature commit.
+  Restore Visible Meta Files after Editor closure changed it to Unity Version Control.
+- Reuse the same camera movement component for campus/interior; keep gesture interpretation separate.
+- Use a single Bootstrap transition owner, one persistent EventSystem and source-scene retention
+  for recoverable load errors. No extra persistent singleton or addressable scene framework.
+- Use saved ground-perimeter bars as the selection outline; pressed tint uses property blocks.
+  This is a lightweight footprint outline rather than a full building silhouette outline.
+- Use fixed-depth perspective layout along camera up, with conservative bounds and endpoint
+  gap checks. Scroll starts at the highest floor; no snap, elasticity or remembered overview state.
+- Navigation roots stay fixed and visual presentation roots move. Registration transforms are
+  present, but NavMesh baking, query isolation and routing remain M2.
+- Use temporary bundled TMP Essentials/Liberation Sans (license retained), not Inter or a theme framework.
+- Safe-area Canvas layout uses the approved palette and rounded built-in UI sprites. The compact
+  floor-selector list can scroll independently; the actual floor overview is entirely 3D.
+- No packages were added/upgraded. New assembly references point only to existing UI/TMP/Input packages.
+- Test-only offscreen rendering captures actual scenes/UI for review. It is not an application
+  rendering mechanism and does not add runtime floor-preview cameras or RenderTextures.
 
 Sources: owner-approved brief (captured in Requirements.md and DevelopmentRoadmap.md),
 installed project manifests, and Unity registry package metadata checked on 2026-12-09.

@@ -7,10 +7,11 @@ feature freeze December 12; submission preparation December 13; deadline Decembe
 
 ## Current scope
 
-Milestone 0 only: folders, assembly boundaries, approved packages, portrait project
-configuration, three editable scenes, minimal startup, tests and documentation.
-Navigation, camera controls, building selection, search, UI and real models are
-**planned, not implemented**. See [development log](Docs/DevelopmentLog.md) for verification status.
+Milestone 1 adds an editable placeholder campus, reusable pan/zoom input, supported and
+unsupported building selection, persistent loading transitions, a perspective 3D floor
+overview and individual-floor exploration. Navigation, search, the POI directory, final
+settings/localization and real models remain **planned, not implemented**.
+See [development log](Docs/DevelopmentLog.md) for actual verification status.
 
 ## Environment and setup
 
@@ -20,8 +21,10 @@ Navigation, camera controls, building selection, search, UI and real models are
 - Install Git LFS before cloning, then run `git lfs pull` for tracked binary assets.
 - Open this repository root as the Unity project. Allow package resolution and asset import.
 - Open `Assets/WayGuide/Scenes/Bootstrap.unity`, then enter Play Mode.
-- Expected M0 result: Bootstrap remains loaded and Campus opens additively. A blank
-  light background is intentional; there is no campus model or application UI yet.
+- Bootstrap remains loaded and Campus opens additively. Drag to pan, scroll to zoom,
+  tap Eğitim Sarayı to enter its three-floor prototype, or Library to see an unavailable
+  message. In overview, drag vertically and tap floor geometry/name; use the floor selector,
+  All floors and Campus controls to switch views. Touch uses drag and pinch (no overview pinch).
 - Build Profiles uses the shared scene list, with Bootstrap first. Select Android for
   device development; Standalone Windows is available for desktop tests.
 - Minimum Android API 26 is an inherited template setting, **not an approved minimum**.
@@ -54,4 +57,6 @@ not placeholder classes. Unity recreates empty folders from their tracked folder
 
 Do not rerun `FoundationSetup.Create` on an authored project: it intentionally refuses
 to overwrite existing foundation scenes. Open and edit the saved scenes normally.
+`ExplorationSetup.ImportAndCreate` is also a one-time authoring tool, not a runtime generator.
+Read IntegrationGuide.md to replace geometry or add floors/buildings through the Inspector.
 No push to GitHub is part of milestone implementation.

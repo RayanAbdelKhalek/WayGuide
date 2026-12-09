@@ -60,7 +60,7 @@ This is a strict requirement:
 
 ## Repository workflow
 
-- Current approved scope is M0 only. Obtain explicit owner approval before M1 or any subsequent milestone.
+- Current approved scope is M1 only. M0 was manually verified and approved. Obtain explicit owner approval before M2 or any subsequent milestone.
 - Read Docs/Requirements.md, Docs/Architecture.md, Docs/TechnicalDecisions.md and Docs/DevelopmentLog.md before work.
 - Inspect Git status and existing assets first. Preserve unrelated work and metadata. Never change Unity versions without approval.
 - Use Unity 6000.6.12f1, URP, C#, Android-first portrait and Windows development; all application features must work offline.
