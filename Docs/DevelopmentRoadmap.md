@@ -52,6 +52,6 @@ Target a functional prototype by December 10, feature freeze by December 12 and 
 Treat these dates as development targets, not permission to skip verification or architectural requirements.
 
 
-Current authorization: M1 only. M0 was manually verified and approved by the owner.
+Current authorization: M2 only. M1 commit 567d228 was manually verified and approved by the owner.
 M1 implements campus/building exploration, not navigation or a complete POI directory.
-Stop after the M1 completion report; M2 requires explicit approval.
+Stop after the M2 completion report; M3 requires explicit approval. Successfully verified milestone commits are now authorized to push to configured main without force or history rewrites.

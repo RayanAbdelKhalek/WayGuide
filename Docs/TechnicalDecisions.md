@@ -16,7 +16,7 @@
 - Provisional NEU-inspired palette (not official brand verification): #861F41, #60152E,
   #F4F5F7, #FFFFFF, #202124, #70757A, #DADCE0. Central theme asset belongs to M5.
 - Target 60 FPS with configurable sustained-performance 30 FPS fallback later; no adaptation in M0.
-- Local milestone commit after successful verification; never push automatically.
+- Owner authorization updated in M2: commit successfully verified milestone work and push to configured main. Never force-push or rewrite published history; preserve local work and report push failures.
 - 2026-12-09 owner approval: preserve the already staged Unity template as a separate baseline commit.
 - 2026-12-09 owner approval: allow Unity Localization's required Addressables and Newtonsoft JSON
   dependencies solely for offline localization. No remote content or Addressables scene framework.
@@ -42,8 +42,8 @@ M1 implements the camera, selection and floor presentation choices below; these 
 the historical M0 statement that camera/floor settings and all UI are deferred.
 
 - Final minimum Android API, release identifier, signing/keystore and release build settings.
-- Exact per-floor NavMesh query isolation strategy and coordinate registration tooling (must be proven in M2).
-- Physical connector costs, snapping tolerances, camera limits/sensitivities and floor overview spacing.
+- Per-floor isolation and coordinate registration were resolved in M2; see the implemented decisions below.
+- Real-model calibration of provisional physical costs, snapping tolerances and camera/layout settings.
 - Frame-rate fallback thresholds/hysteresis; physical Honor X8a profiling and tablet/device validation.
 - Inter import/Turkish glyph coverage, theme asset, localization tables and first-launch flow (M5).
 - Android status bar/Back/system navigation and safe-area integration, validated on hardware later.
@@ -74,3 +74,44 @@ the historical M0 statement that camera/floor settings and all UI are deferred.
 
 Sources: owner-approved brief (captured in Requirements.md and DevelopmentRoadmap.md),
 installed project manifests, and Unity registry package metadata checked on 2026-12-09.
+
+## M2 implementation decisions — 2026-12-09
+
+- M1 commit 567d228 is approved. M2 alone is authorized; M3 remains gated. The owner now
+  permanently authorizes pushes of verified milestone commits to configured main. This
+  supersedes historical no-push instructions throughout the M0/M1 records.
+- Use one unique Unity navigation agent type per floor, all with the same provisional physical
+  dimensions. Query filters select that type and Walkable area only. This avoids both global
+  query ambiguity and the 32-area ceiling of one-area-per-floor designs. Adding floors does
+  not require code changes. Loaded surfaces sharing a type are rejected, including at sample time.
+- Navigation roots/surfaces remain fixed siblings of visual presentation. Navigation geometry
+  is saved invisible BoxCollider geometry on Ignore Raycast, collected by Children + layer mask.
+  It is independent of visible model meshes and POI colliders. Corridors and public halls are
+  baked; ordinary rooms are absent. One model unit provisionally represents one metre.
+- Radius .25 m, height 1.8 m, climb .2 m, slope 40 degrees, voxel .05 m and snap .45 m are
+  provisional. Door approach points sit on the corridor side; actual ordinary-room interiors
+  have no fabricated route. Each floor has one classroom with two edited doorway openings.
+- Keep native complete NavMesh corner paths with no decorative smoothing. Re-raycasting exact
+  boundary corners falsely rejected a complete public-hall path in testing; validate complete
+  status, both endpoints, filtered corner samples and configured local bounds instead.
+- Explicit stair stop pairs use 8 m / 10 m walking lengths per flight in the two prototype
+  stair systems. Elevators connect every configured served-floor pair using fixed-world Y
+  distance only. Stair links can be nonadjacent or serve subsets; no implicit level arithmetic.
+- Stable node/edge insertion order and strict distance improvements make Dijkstra ties
+  deterministic. All valid room exits/entrances participate. Intermediate floors are allowed.
+- Cache fixed horizontal paths; recompute dynamic endpoints only on Navigate. Configuration
+  signatures include data assets, agent types, fixed transforms, connector enable state,
+  endpoints and stair costs. Explicit RoutePlanner.Invalidate supports in-place data rebuilds.
+- Main-thread coroutine batches eight native path queries between yields. No background Unity
+  API access, runtime baking, NavMeshAgent, OffMeshLink, remote content or new package.
+- Route LineRenderers and marker prefab instances are reused under presentation roots. Shader
+  UV clipping implements dashes/arrows and optional directional motion without per-dash objects.
+  Green circle = start, orange square = destination, blue circle = connector approach. Lines do
+  not cross empty overview gaps. Unchanged-floor stair continuation uses an approach marker.
+- Minimal physical RoomLocation stable IDs are future directory bindings, not a second search
+  database. Display/category strings are temporary authoring fallbacks. Full metadata stays M3.
+- RouteStyle and RouteAnimation use namespaced PlayerPrefs keys, ready for M5 settings binding.
+  No route/session persists between building visits. No accessibility certification is implied.
+- Existing Android compression and Unity Version Control edits are preserved outside M2.
+  M0's serialization test is run with committed Visible Meta Files configuration and the
+  user's local mode restored afterward; the user override itself is not a new feature regression.

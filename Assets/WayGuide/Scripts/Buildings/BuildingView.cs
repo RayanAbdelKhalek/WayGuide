@@ -24,6 +24,8 @@ namespace WayGuide.Buildings
         private OverviewLayout layout;
         private float scroll, scrollVelocity, aspect;
         private bool ready;
+        [SerializeField] private WayGuide.Navigation.BuildingNavigation navigation;
+        public event Action ModeChanged;
         public FloorPresentation[] Floors => floors;
         public bool IsOverview { get; private set; }
         public FloorPresentation SelectedFloor { get; private set; }
@@ -59,6 +61,7 @@ namespace WayGuide.Buildings
             hint.text = "Drag vertically · Tap a floor to explore";
             cameraRig.MovementEnabled = false; cameraRig.StopMotion(); gestures.Cancel(); scrollVelocity = 0;
             RebuildOverview();
+            ModeChanged?.Invoke();
         }
         private void RebuildOverview()
         {
@@ -91,9 +94,11 @@ namespace WayGuide.Buildings
             title.text = floor.DisplayName; individualControls.SetActive(true);
             hint.text = "Drag to pan · Pinch or scroll to zoom";
             cameraRig.MovementEnabled = true; cameraRig.Frame(floor.WorldBounds);
+            ModeChanged?.Invoke();
         }
         private void Drag(Vector2 from, Vector2 to)
         {
+            if (navigation != null && navigation.CapturesPointer) return;
             if (!IsOverview) { cameraRig.Pan(from, to); return; }
             float delta = -(to.y - from.y) / Mathf.Max(1, Screen.height) * ViewHeight() * scrollSensitivity;
             SetScroll(scroll + delta); scrollVelocity = delta / Mathf.Max(.001f, Time.unscaledDeltaTime);

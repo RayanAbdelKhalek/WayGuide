@@ -53,14 +53,14 @@ This is a strict requirement:
 - Clearly distinguish verified results from assumptions.
 - Report all blockers, warnings, incomplete requirements and limitations.
 - Create a local Git commit after successful milestone completion.
-- Never automatically push changes to GitHub.
+- Push successfully verified milestone commits to the configured main branch. Never force-push, rewrite published history, change remotes/authentication, or destructively resolve divergence. Preserve local work and report push failures.
 - Never expose or store authentication tokens or credentials.
 - Stop after completing the assigned milestone and wait for approval.
 
 
 ## Repository workflow
 
-- Current approved scope is M1 only. M0 was manually verified and approved. Obtain explicit owner approval before M2 or any subsequent milestone.
+- Current approved scope is M2 only. M1 commit 567d22878298975f516fb8bcf070c1acf41aedff was manually verified and approved. Obtain explicit owner approval before M3 or any subsequent milestone.
 - Read Docs/Requirements.md, Docs/Architecture.md, Docs/TechnicalDecisions.md and Docs/DevelopmentLog.md before work.
 - Inspect Git status and existing assets first. Preserve unrelated work and metadata. Never change Unity versions without approval.
 - Use Unity 6000.6.12f1, URP, C#, Android-first portrait and Windows development; all application features must work offline.
@@ -72,6 +72,6 @@ This is a strict requirement:
 - Keep navigation coordinates independent from presentation transforms and enforce per-floor NavMesh query isolation when implementing M2.
 - Compile using the installed Editor, run relevant EditMode/PlayMode tests, inspect logs and serialized references, then review the diff. Static inspection is not compilation.
 - Report actual test counts and failures. Do not call a milestone complete if critical verification is unavailable.
-- Commit only relevant verified work locally; never push, rewrite history, change remotes/authentication, or commit credentials/generated files.
+- Commit only relevant verified milestone work, then push to configured main (owner authorization in Docs/Milestone2Brief.md supersedes prior no-push instructions). Never force-push, rewrite published history, change remotes/authentication, or commit credentials/generated files. Preserve the owner Android compression change outside milestone commits.
 - Update the development log and testing evidence at each milestone. Stop at the assigned milestone boundary.
 

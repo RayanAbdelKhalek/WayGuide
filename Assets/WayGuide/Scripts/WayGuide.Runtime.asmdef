@@ -1,6 +1,6 @@
 {
   "name": "WayGuide.Runtime",
   "rootNamespace": "WayGuide",
-  "references": ["Unity.InputSystem", "UnityEngine.UI", "Unity.TextMeshPro"],
+  "references": ["Unity.InputSystem", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.AI.Navigation"],
   "autoReferenced": true
 }

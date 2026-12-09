@@ -1,6 +1,8 @@
 # WayGuide architecture
 
-## Implemented in M1
+Current implementation: M0–M2. The M2 navigation architecture section below describes the current routing/session system; earlier milestone descriptions retain their historical scope.
+
+## M1 exploration architecture (retained)
 
 The M0 assembly boundaries remain. `ApplicationBootstrap` still owns startup and the 60 FPS
 target; after loading Campus it attaches the content view to the saved `SceneFlow` component.
@@ -134,7 +136,7 @@ Connectors explicitly link floor endpoints with stable IDs and physical traversa
 Navigation session state owns confirmed origin/destination and the current route;
 endpoint changes invalidate that route immediately. Navigate is an explicit action.
 
-## Planned navigation/presentation separation (M2)
+## Original M2 navigation/presentation contract (implemented below)
 
 Navigation geometry and baked per-floor data stay in stable navigation space. Overview
 presentation can separate/reposition actual floor models without moving navigation data.
@@ -162,3 +164,70 @@ One main camera is preferred. Routes follow floor transforms in either view mode
 Building definitions, model references, floor counts and POI data must be authored without
 code changes when replacing models or adding supported buildings. Navigation colors remain
 independent from the Inspector-editable UI theme. Full behavior is in Requirements.md.
+
+## Implemented M2 navigation architecture
+
+M2 extends BuildingView through a serialized BuildingNavigation reference and ModeChanged
+notification. Existing camera, floor layout and Bootstrap/SceneFlow ownership remain. A
+separate PointerEnded event distinguishes pointer release/cancellation from M1's Released
+feedback event, which also fires during camera drags. Marker capture prevents BuildingView
+from panning during the same drag. Multi-touch cancels marker capture; UI-started gestures
+remain blocked by PointerGestures.
+
+### Fixed and visual coordinates
+
+Each FloorPresentation retains FixedNavigationSpace (NavMeshSurface and FloorNavigation
+reference) and Presentation (model, physical room bindings, entrances, markers and lines).
+Floor-local points are the registration contract. Visual hits use Presentation.InverseTransformPoint;
+queries use NavigationRoot.TransformPoint; results convert back with NavigationRoot.InverseTransformPoint.
+The model can be offset/rotated beneath ReplaceableModel without assuming imported origins.
+Author matching local navigation geometry and keep navigation root scales at one. Fixed floor
+root elevations encode real connector height; exploded display offsets never affect costs.
+
+Each floor has a unique agent type. FloorNavigation uses NavMeshQueryFilter.agentTypeID on
+SamplePosition and CalculatePath, Walkable-only masks and local query bounds. Duplicate loaded
+surface types are rejected. The filter provides isolation even for coincident meshes, not a
+small sampling radius or vertical separation. Ready requires the surface on the fixed root.
+Complete status, endpoint arrival and filtered corner samples are mandatory. Native corners
+are retained without smoothing. No automatic NavMesh links join floors.
+
+### Routing and session
+
+NavigationConnector owns stable ID, kind, enabled state, floor/approach stops and explicit
+stair pairs with physical walking lengths. Elevator cost is fixed-world vertical separation;
+all configured served pairs are available. Validation rejects missing/foreign floors, invalid
+approaches, duplicate connector IDs, nonfinite/negative stair costs and internally disconnected
+stair systems. A disconnected building graph is handled as an unreachable route.
+
+RoutePlanner builds a cached fixed graph and adds all valid origin exits/destination entrances
+for each Navigate action. Horizontal edges contain complete floor-local NavMesh corners and
+summed world-space lengths. Logical vertical edges carry connector references and physical
+costs. Dijkstra searches complete costs with deterministic ties; it can leave and return to a
+floor. Elevator preference first filters out stairs, then retries all connectors with an explicit
+stairs-required message. Stairs preference excludes elevators. No greedy nearest connector.
+
+NavigationSession owns pending selection mode, confirmed endpoints, preference, calculation
+status/error and route. Begin/change/cancel/preference actions invalidate old geometry immediately.
+Confirm is distinct from Navigate. A revision prevents stale coroutine results from restoring
+an invalidated route. Floor/view changes do not mutate endpoints or query the graph. The
+building scene owns and clears the session on disable/unload; reentry creates a fresh session.
+
+### Presentation and UI
+
+RouteDisplay consumes route data: each horizontal edge resolves its floor through its source
+node and contains floor-local corners. Reused local-space LineRenderers follow Presentation;
+vertical links show approach markers only. Origin and destination use editable marker prefabs;
+the destination binding owns a saved highlight. Width, height, color, pattern length and speed
+are Inspector fields independent of UI theme. A URP shader clips UVs for solid/dash/arrow styles
+and moves the pattern toward the destination using shader time. No per-dash objects or updates.
+
+BuildingNavigation binds the saved Canvas controls to the session, handles world room selection,
+walkable placement and pending-marker dragging, and refreshes controls on state changes. Fifteen
+saved room components bind stable IDs to physical colliders/entrances, with temporary category
+and display labels. No directory/search architecture or settings page is introduced.
+
+Reference: Unity's [query agent filter](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/ai/navmeshqueryfilter/agenttypeid)
+and installed AI Navigation 2.0.17 NavMeshSurface documentation. Exact behavior is verified in
+Unity 6000.6.12f1 by overlapping the fixed roots, removing one mesh and proving its queries
+cannot resolve to the other floor. Earlier planned-M2 sections are historical and superseded
+by this implemented section.

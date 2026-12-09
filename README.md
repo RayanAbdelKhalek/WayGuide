@@ -7,10 +7,7 @@ feature freeze December 12; submission preparation December 13; deadline Decembe
 
 ## Current scope
 
-Milestone 1 adds an editable placeholder campus, reusable pan/zoom input, supported and
-unsupported building selection, persistent loading transitions, a perspective 3D floor
-overview and individual-floor exploration. Navigation, search, the POI directory, final
-settings/localization and real models remain **planned, not implemented**.
+Milestone 2 adds offline indoor routing to the editable campus and building explorer: per-floor NavMeshes, multiple entrances, stairs/elevator routing, confirmed endpoints and floor-local route styles. Full directory/search, final settings/localization and real models remain planned.
 See [development log](Docs/DevelopmentLog.md) for actual verification status.
 
 ## Environment and setup
@@ -60,3 +57,10 @@ to overwrite existing foundation scenes. Open and edit the saved scenes normally
 `ExplorationSetup.ImportAndCreate` is also a one-time authoring tool, not a runtime generator.
 Read IntegrationGuide.md to replace geometry or add floors/buildings through the Inspector.
 No push to GitHub is part of milestone implementation.
+
+M2 adds offline indoor routing: choose a floor, Set start (corridor or known room), Confirm,
+choose Destination and Confirm, then press Navigate. Cross-floor routes support stairs or
+elevator preference with explicit stairs fallback. Routes persist across floor/overview views
+and clear on endpoint changes or campus return. See Docs/IntegrationGuide.md for saved NavMesh,
+room and connector configuration, and Docs/Testing.md for 29 EditMode / 18 PlayMode results,
+manual checks and Honor X8a development APK instructions. M3 is not yet authorized.

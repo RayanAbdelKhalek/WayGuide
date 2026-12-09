@@ -16,6 +16,7 @@ namespace WayGuide.Camera
         public event Action<Vector2> Tapped;
         public event Action<Vector2> Pressed;
         public event Action Released;
+        public event Action PointerEnded;
         public event Action GestureBegan;
         private readonly GestureClassifier classifier = new GestureClassifier();
         private readonly List<RaycastResult> uiHits = new List<RaycastResult>(16);
@@ -42,7 +43,7 @@ namespace WayGuide.Camera
         public void Cancel()
         {
             classifier.Suppress(); previousCount = 0; previousSpan = 0;
-            waitForRelease = true; Released?.Invoke();
+            waitForRelease = true; Released?.Invoke(); PointerEnded?.Invoke();
         }
         private void OnDisable() => Cancel();
         private void OnApplicationFocus(bool focused) { if (!focused) Cancel(); }
@@ -82,6 +83,7 @@ namespace WayGuide.Camera
             }
             if (count >= 2)
             {
+                PointerEnded?.Invoke();
                 if (previousCount < 2) blockedGesture |= IsOverUI(second);
                 classifier.Suppress(); Released?.Invoke();
                 // A gesture begun on UI stays blocked for its entire lifetime.
@@ -96,6 +98,7 @@ namespace WayGuide.Camera
             }
             if (count == 0 && previousCount > 0)
             {
+                PointerEnded?.Invoke();
                 Released?.Invoke();
                 if (classifier.IsTap(Time.unscaledTime, tapDuration)) Tapped?.Invoke(previousPosition);
             }

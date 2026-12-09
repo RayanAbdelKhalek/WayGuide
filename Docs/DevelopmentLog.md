@@ -1,5 +1,51 @@
 # Development log
 
+## 2026-12-09 — M2: Indoor navigation and multi-floor routing
+
+**Status: implementation and verification complete; commit/push recorded in the handoff.**
+Owner approved M1 567d228 and authorized M2 only plus permanent automatic pushes of verified
+milestone commits to configured main. AGENTS/roadmap/decisions updated; historical no-push
+records are superseded. No M3 implementation, package upgrade, signing or distribution.
+
+Initial inspection covered M0/M1 docs, saved floor geometry/doorways, fixed roots, pointer
+and camera APIs, SceneFlow and all existing tests. AI Navigation 2.0.17 already installed.
+Preserved existing Android compression and Unity Version Control changes outside M2.
+The approved M1 commit remains the restore point; no working systems were replaced.
+
+Implemented unique per-floor query agent types, saved baked data and invisible editable
+corridor/public-hall geometry; fifteen stable physical room bindings, multiple doorways,
+two explicit staircase systems and a multi-stop elevator. Added complete-path queries,
+cached weighted graph construction, deterministic Dijkstra, all-entrance endpoint evaluation,
+preference filtering/fallback, explicit confirmation/Navigate session lifecycle and error handling.
+Added pending marker dragging with input capture, destination highlighting, saved Canvas
+controls, pooled floor-local route/marker visualization and solid/dash/arrow shader styles.
+Appearance preferences persist locally; navigation sessions end with the building scene.
+
+Verification: 29 EditMode and 18 PlayMode passed, zero failed/skipped. All M0/M1 tests retained.
+Actual NavMesh isolation was proven with overlapping fixed roots and one mesh removed.
+Public hall connectivity, native partial-path rejection, complete-route entrance selection,
+elevator fallback, missing/invalid connector configurations, cache reuse, presentation movement,
+marker drag camera exclusion and campus cleanup passed. Final 720×1280 captures reviewed;
+selector moved out of the central floor view and connector/marker legend added. No final
+WayGuide compiler warnings/errors or shader errors. Exact logs and earlier failures are in
+Testing.md; no claims of physical Android performance or successful APK build.
+
+Baked NavMeshData is binary despite Force Text. Added a narrow .gitattributes binary rule
+for Data/Navigation/*.asset to prevent newline conversion; other .asset rules remain intact.
+No source-generated libraries, captures, logs, build outputs or credentials are committed.
+All static UI/geometry remains saved and editable. IntegrationGuide covers replacement,
+baking, rooms, connectors, fourth-floor/no-elevator configuration and disconnected regions.
+Testing includes development APK and Honor X8a installation/offline smoke instructions.
+
+Limitations: placeholder metre-scale geometry and physical costs need real-model calibration;
+no path smoothing, device FPS measurement, Android APK build, final directory/search, theme,
+localization or full settings. Temporary UI prioritizes workflow and remains editable. M0's
+serialization test ran against committed Visible Meta Files; the user override was restored.
+
+Intended commit: feat: implement indoor navigation and multi-floor routing (M2).
+Push is authorized without force/history rewriting; preserve local work if the remote fails.
+Stop after M2 and await explicit M3 approval.
+
 ## 2026-12-09 — M1: Campus and building exploration
 
 **Status: Complete for the approved M1 scope.** M0 was manually verified and approved by

@@ -1,9 +1,6 @@
 # Model integration guide — intended workflow
 
-**M1 status:** editable campus/building scenes, building definitions, floor configuration,
-camera/gesture components, transitions and minimal UI exist. POI schemas, import utilities,
-connector tools and navigation baking remain pending. The initial workflow below records the
-approved long-term contract; the concrete M1 authoring instructions follow it.
+**M2 status:** editable exploration, baked floor navigation, physical room bindings, connectors and navigation UI are implemented. Use the M2 navigation authoring section below for concrete baking and integration instructions. Full directory/import tools remain deferred; the opening list records the longer-term workflow.
 
 1. Keep source Blender files and exported FBX under `Assets/WayGuide/Art/Models` with Git LFS.
    Preserve .meta files when replacing assets; do not delete/reimport references unnecessarily.
@@ -90,3 +87,97 @@ Selection/load algorithms do not require changes. Keep selection colliders on Wa
 
 The one-time ExplorationSetup script is a reproducible authoring record, not a regeneration
 workflow for user-edited scenes. It refuses to overwrite an existing prototype definition.
+
+## M2 navigation authoring and replacement workflow
+
+The M2 section supersedes earlier statements that navigation/physical POI configuration is
+pending. Work outside Play Mode and save the scene after edits. Do not rerun Author M2
+prototype once on an existing M2 scene; it intentionally refuses destructive re-authoring.
+
+### Replace and align a floor
+
+Keep FloorPresentation, FloorNavigation, FixedNavigationSpace and Presentation. Replace only
+ReplaceableModel children. Apply imported origin/axis/scale corrections on the model child.
+The canonical floor-local frame is Presentation; navigation geometry is authored in the same
+local frame beneath FixedNavigationSpace. Fixed roots use real floor elevations (prototype:
+0, 4, 8 metres), unit scale and no animated transforms. Rotation/translation registration is
+supported; do not scale a NavMeshSurface root because Unity does not scale loaded baked data.
+Keep room bindings/entrances outside ReplaceableModel so replacing meshes preserves IDs.
+Rebind room/floor selection colliders, use WayGuideSelection, and update framing bounds.
+A selection collider should cover the visible room surface; walls can use separate colliders.
+
+### Dedicated walkable geometry and baking
+
+1. Select FixedNavigationSpace/NavMeshSurface. Collect Objects = Current Object Hierarchy;
+   Use Geometry = Physics Colliders; Include Layers = Ignore Raycast. Only dedicated navigation
+   colliders are on that layer under this root; visible geometry and POI colliders are elsewhere.
+2. Edit the saved boxes under EditableNavigationGeometry to cover corridors/public spaces and
+   their connecting doorways. Leave ordinary room interiors empty. Add blocking wall geometry
+   or split walkable slabs around obstacles. PubliclyTraversable is explicit room metadata;
+   it does not silently generate geometry or change a bake. Author both deliberately.
+3. Window > AI > Navigation contains one named agent type per floor. Keep the floor's unique
+   type on its surface. Initial settings: radius .25, height 1.8, climb .2, slope 40; surface voxel
+   .05. These use provisional metre-scale geometry, with 3 m corridors and ~1.1–1.25 m doors.
+   Increasing radius can close doors. Check narrow passages after any change.
+4. Use the surface's Bake button, or WayGuide > Navigation > Rebake configured floors in open
+   scene. The latter preserves existing NavMesh asset identities while updating data. Save scene.
+   Baked assets are in Assets/WayGuide/Data/Navigation; runtime never bakes.
+5. Set FloorNavigation Local Query Bounds to contain that floor's local navigation geometry.
+   Set Snapping Tolerance (initial .45) for small errors, not for bridging inaccessible areas.
+   Run WayGuide > Navigation > Validate open building, then the PlayMode suite.
+
+### Rooms and entrances
+
+Create a RoomLocation on a saved object below Presentation. Set a unique stable directory ID,
+temporary display name/category, FloorNavigation reference, selection collider array and label
+anchor. Create entrance transforms below Presentation on the corridor side of each doorway;
+assign every entrance to the array. Ordinary room interiors remain outside the NavMesh. For a
+multi-entrance room, create actual door openings and distinct valid approach transforms; all
+valid choices are evaluated globally. Assign a saved highlight object, normally a thin surface
+or outline with its collider removed. Public hall geometry is separately baked as above.
+
+### Stairs and elevators
+
+Create a NavigationConnector outside movable presentation. Assign unique ID, enabled state,
+type and Stops. Each stop references its FloorNavigation and an approach Transform below that
+floor's FixedNavigationSpace; place it on baked walkable space. For stairs, add explicit
+StairConnections using zero-based stop indices and actual approximate walking lengths, including
+flights/landings rather than vertical height only. Connections are bidirectional. The prototype
+uses 8 m per flight for A and 10 m for B. Every configured stair stop must be connected within
+that system; split disconnected independent systems into separate components.
+
+For an elevator, list any served floors; no stair pairs are needed. Every served pair connects
+using absolute fixed approach Y difference only. No waiting time or accessibility guarantee.
+Add connectors to BuildingNavigation.Connectors. Disabled connectors are excluded. Fallback
+from an unavailable elevator-only route is explicitly reported when stairs are required.
+
+### Add a fourth floor / remove the elevator
+
+Duplicate a floor hierarchy, replace model, assign new floor ID/name/Level, and adjust fixed
+physical elevation. Create a NEW agent type in Navigation window and assign it to the copied
+surface. Clear its copied NavMesh reference and bake to a NEW floor asset; never share another
+floor's agent type or overwrite its bake. Rebind FloorNavigation's Floor/Surface references,
+room floor references and unique room IDs. Add the floor to BuildingView.Floors and
+BuildingNavigation.Floors; add physical bindings to BuildingNavigation.Rooms. Extend each
+stair system with explicit stops/pairs as appropriate. Array sizes are not hardcoded.
+Remove/disable the elevator connector for the real four-floor/no-elevator building; its UI
+preference disappears automatically. No source changes are necessary.
+
+### Diagnose disconnected routes
+
+Enable the NavMesh visualization and inspect each floor with its named agent type. Check
+that door slabs actually meet the corridor/public hall after radius erosion; check floor
+bounds, entrance positions, collection layers, agent type and enabled surfaces. Validate the
+building via the menu above. A complete graph route also needs reachable approaches and
+explicit connector pairs; no bridge is inferred from exploded visual proximity. Partial paths
+are rejected. Try both same-floor and cross-floor endpoints before replacing more geometry.
+Rebake after geometry/settings changes. Any code performing an in-place runtime data rebuild
+must explicitly call RoutePlanner.Invalidate; such runtime baking is not part of M2.
+
+### Route appearance and controls
+
+On RouteDisplay edit shared route material, color, width, vertical offset, pattern length,
+optional speed and the three marker prefabs. Keep markers' colliders removed. Dynamic lines
+and markers are pooled within the building session beneath their floor presentation roots.
+UI lives in BuildingUI/SafeArea/NavigationPanel; all buttons/status/legend are saved editable
+Canvas objects. Temporary style and motion controls persist only appearance, never endpoints.

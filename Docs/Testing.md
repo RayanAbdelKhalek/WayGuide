@@ -1,5 +1,50 @@
 # Testing and verification
 
+## M2 final automated results — 2026-12-09
+
+**29 EditMode passed; 18 PlayMode passed; 0 failed; 0 skipped.** All original M0/M1 tests
+are preserved and rerun. Unity 6000.6.12f1 compiled Runtime, Editor and both test assemblies
+without new WayGuide C# warnings/errors or route-shader errors. No new packages were added.
+
+| Evidence under ignored Logs/M2 | Result |
+| --- | --- |
+| setup3.log | Scene and three per-floor baked assets saved; initial material-block lifecycle issue found and fixed afterward |
+| refine2.log | Final saved marker/legend/collider-reference updates; exit 0 |
+| editmode-reviewed.xml / editmode-reviewed-exit.txt | 29 passed; 0 failed/skipped; exit 0; 0.379 s reported suite duration |
+| playmode-reviewed.xml / playmode-reviewed-exit.txt | 18 passed; 0 failed/skipped; exit 0; 15.635 s reported suite duration |
+| Captures/same_floor_solid.png | Same-floor complete path, entrance endpoint, green/orange markers, portrait Canvas |
+| Captures/same_floor_dashed.png / same_floor_arrows.png | Distinct rendered route styles; motion toggle and persisted preferences exercised |
+| Captures/cross_floor_ground.png / cross_floor_second.png | Same cross-floor route on individual floors |
+| Captures/cross_floor_overview_top.png / middle.png / bottom.png | Actual 3D overview at multiple scroll positions; local segments and connector continuation markers |
+
+EditMode adds 12 cases covering complete-cost Dijkstra, non-greedy stairs, intermediate nodes,
+multiple exits/entrances, deterministic zero/equal-cost ties, disconnected graphs, invalid
+costs, filtering/fallback logic, session confirmation/invalidation/errors, missing connectors
+and independently aligned/moving coordinate frames. PlayMode adds eight scenarios covering
+actual per-floor data, public-room connectivity, ordinary-room exclusion, overlapping-root
+isolation, real partial-path rejection, native paths and entrance selection, cache reuse,
+invalid connector configuration, a farther-staircase full-cost winner, preferences/fallback/unreachable routes, marker drag input
+without camera motion, persistence across view changes, campus cleanup and route captures.
+
+Previous attempts: setup compile errors used two unavailable API members; corrected for the
+installed Editor. RouteDisplay's native MaterialPropertyBlock initialization was moved from
+field initialization to Awake. The first PlayMode suite was 16/17: an extra NavMesh raycast
+falsely hit a boundary corner of a complete public-hall path. Retaining native complete corner
+paths with filtered samples fixed that; the next suite was 17/17. Added configuration/cache
+coverage and final scene refinements; final suite 18/18. No tests were removed or skipped.
+
+Validation used the repository's committed Visible Meta Files mode for M0's existing assertion.
+The pre-existing user Unity Version Control override was snapshotted and restored afterward,
+and remains uncommitted alongside Android profile compression. Running the M0 serialization
+assertion with that local override will fail until the owner selects Visible Meta Files; the
+committed configuration remains valid. Android profile bytes and PlayerSettings are unchanged.
+
+The rendered evidence uses test-only RenderTextures and temporary Canvas camera mode, not
+physical screenshots. M1 synthetic touch tests and M2 synthetic mouse marker dragging passed.
+No physical Android touch/performance test or APK/Gradle build was performed. Existing recovered
+licensing handshake/access-token-update diagnostics remain environmental warnings. Navigation
+uses native corners without smoothing; there is no accessibility claim or live position tracking.
+
 ## M1 verification — 2026-12-09
 
 **Final result: 17 EditMode passed; 10 PlayMode passed; 0 failed; 0 skipped.** This includes
@@ -219,3 +264,63 @@ runtime test logs; this is behavioral verification, not a visual screenshot revi
 
 M0 acceptance is satisfied by the executed foundation checks. Device/APK and future feature
 validation remain outside this milestone's completion claim. M1 requires explicit approval.
+
+## M2 manual navigation verification and Android smoke test
+
+### Editor workflow
+
+1. Open Bootstrap in Unity 6000.6.12f1. Use portrait 720×1280, 1080×2400 and 900×1200 Game
+   views. Enter the supported building, then select Ground floor. Verify campus reset, unsupported
+   Library feedback, floor selector, overview scrolling and return transitions still work.
+2. Press Set start. Tap a corridor. Expect a green circle; drag it before confirming, checking
+   that the camera does not pan. Drag outside the corridor: the last valid position remains and
+   an instruction appears. Tapping ordinary room interior selects that known room instead of
+   inventing an interior coordinate. Overview only selects floors; it cannot place a start.
+3. Confirm the start. Press Destination and tap a room. Check name, floor and category in the
+   panel, orange marker/highlight, then Confirm. No route should appear yet. Press Navigate.
+4. Repeat with Classroom 01 as known-room origin and Restroom 05 as same-floor destination.
+   Its two exits participate in shortest-path selection. Ordinary rooms must not become shortcuts.
+   Try an arbitrary start inside Public hall 03 to verify the connected public walkable area.
+5. Choose a destination on Second floor. Compare Use stairs and Use elevator; change preference
+   and verify the old route clears until Navigate. To test fallback, disable Elevator in Play
+   Mode after selecting elevator preference, then Navigate: expect the stairs-required message.
+   Disable all connectors and retry: expect an unreachable message and no stale route.
+6. Switch among all floors and All floors. The route and confirmed endpoints must remain.
+   Scroll the overview top to bottom: floor-local lines and blue connector markers follow each
+   actual floor, with no line crossing empty space. Intermediate stair continuation shows a
+   connector marker. Moving Presentation transforms must not move any NavMesh data.
+7. Cycle Route: Solid / Dashed / Arrows; toggle Motion. Check arrow direction toward destination,
+   dashes/arrow motion, width and clearance above surfaces. Restart Play: appearance persists.
+   Beginning a new origin/destination selection or changing preference clears the old route.
+8. Press Campus and reenter: session is empty. Repeat transitions; Console should have no new
+   application errors. Check one active content camera/listener and one Bootstrap EventSystem.
+9. Inspect saved scene geometry/UI outside Play Mode. Use the navigation validation menu,
+   rebake workflow and integration guide. For a four-floor/no-elevator fixture, duplicate/rebind
+   a floor with a new agent type/bake, extend stairs and remove elevator; no code edits required.
+
+### Honor X8a development APK preparation
+
+No Android APK build or physical-device performance measurement was performed for M2.
+Existing portrait, Input System, package identifier com.wayguide.app, minimum API 26,
+ARM64 and Android profile compression settings are preserved. Installed Android module,
+SDK/NDK/OpenJDK presence is not a successful packaging or device compatibility claim.
+
+1. Save Editor work. Open File > Build Profiles, select the existing Android profile and
+   Switch Platform if needed. Keep its shared scenes Bootstrap, Campus, Building_Prototype.
+2. For a smoke test, duplicate the profile for a temporary development build so the owner's
+   profile remains intact. Enable Development Build; enable Script Debugging only if needed.
+   Build APK (not App Bundle), use the existing ARM64 target and default development/debug
+   signing. No release keystore or release signing is required. Do not commit the temporary
+   profile or build artifacts as milestone source changes.
+3. Select Build to an ignored Builds/Android/WayGuide-M2-development.apk path. Record Unity's
+   actual result/warnings; if SDK/Gradle dependency download is required, complete it before
+   offline app testing. SDK installation alone does not guarantee a completed build.
+4. On Honor X8a, enable Developer options and USB debugging. Connect USB and approve the
+   computer on the device. Use Unity Build And Run or the SDK platform-tools adb executable:
+   `adb devices`, then `adb install -r Builds/Android/WayGuide-M2-development.apk`.
+5. Launch WayGuide, disconnect networking/use airplane mode, and repeat steps 1–8 above with
+   one-finger pan/marker drag and two-finger pinch. Confirm touch/UI separation, safe areas,
+   loading overlay, all route styles and fallback. Test pause/resume and repeated transitions.
+6. Record OS version, screen layout, errors, route-calculation responsiveness and measured
+   Profiler frame time/memory if profiling. Do not infer 60 FPS or accessibility from the demo.
+   Report Android-specific failures before proceeding to real-model integration.
