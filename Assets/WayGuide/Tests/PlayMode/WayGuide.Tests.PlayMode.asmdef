@@ -1,0 +1,7 @@
+{
+  "name": "WayGuide.Tests.PlayMode",
+  "rootNamespace": "WayGuide.Tests.PlayMode",
+  "references": ["WayGuide.Runtime"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "autoReferenced": false
+}

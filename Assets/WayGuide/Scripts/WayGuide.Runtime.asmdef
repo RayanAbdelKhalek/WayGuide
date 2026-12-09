@@ -1,0 +1,6 @@
+{
+  "name": "WayGuide.Runtime",
+  "rootNamespace": "WayGuide",
+  "references": [],
+  "autoReferenced": true
+}
