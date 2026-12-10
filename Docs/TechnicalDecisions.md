@@ -115,3 +115,24 @@ installed project manifests, and Unity registry package metadata checked on 2026
 - Existing Android compression and Unity Version Control edits are preserved outside M2.
   M0's serialization test is run with committed Visible Meta Files configuration and the
   user's local mode restored afterward; the user override itself is not a new feature regression.
+
+## M2.1 — Camera input units and maintainability (2026-12-10)
+
+- Keep MapCamera and PointerGestures, rather than introducing a second camera framework or package.
+  Add yaw to CameraState and orbit the camera about focus; never rotate floor/nav roots.
+- Normalize wheel by 120 only for explicit native Windows scroll range. Default normalized input
+  previously received a second /120 plus .12 scaling, yielding .001 log-distance per step. Use
+  .18 log-distance per normalized step provisionally; pinch remains multiplier 1. No delta-time
+  factor belongs in event-based wheel/pinch zoom. Overview scrolling retains its prior calculation.
+- Use screen-width-normalized right-drag at 180 degrees/width, touch twist multiplier 1, three-degree
+  dead zone, 20-pixel minimum pair span and exponential yaw response 18/second. Hardware feel remains
+  a manual verification item. Sort touch IDs and rebase on count/identity changes.
+- Frame new floor selections at default yaw 0; do not introduce a per-floor camera cache absent
+  from M1/M2. Overview explicitly restores yaw zero. Preserve existing model/nav registration.
+- Refactor only identified dense gesture, Dijkstra selection/reconstruction and status-message
+  responsibilities. Keep meaningful assemblies and historical authoring tools, rather than a
+  general utility framework. Explain coordinate/filter/cache/renderer decisions in place.
+- Keep camera tuning on existing scene components with headers/tooltips. Migrate renamed serialized
+  fields and copy the old shared pan value to the new touch field once through an Editor migration.
+- Maintain CodeGuide.md and ConfigurationGuide.md each milestone; AGENTS.md makes readability,
+  practical configuration and presentation readiness permanent requirements. No M3 work authorized.

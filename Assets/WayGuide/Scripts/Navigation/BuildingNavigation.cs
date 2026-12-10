@@ -6,15 +6,19 @@ using WayGuide.Buildings;
 
 namespace WayGuide.Navigation
 {
+    /// <summary>Binds saved navigation UI and world selection to one building-owned session; never changes camera orientation.</summary>
     public sealed class BuildingNavigation : MonoBehaviour
     {
+        [Header("Building configuration")]
         [SerializeField] private BuildingView view;
         [SerializeField] private FloorNavigation[] floors;
         [SerializeField] private NavigationConnector[] connectors;
         [SerializeField] private RoomLocation[] rooms;
         [SerializeField] private RouteDisplay display;
+        [Header("Saved Canvas bindings")]
         [SerializeField] private TMP_Text status, preferenceLabel, styleLabel, animationLabel;
         [SerializeField] private Button confirm, cancel, navigate, preference;
+        [Header("World selection")]
         [SerializeField] private LayerMask selectionLayers;
         [SerializeField, Min(1)] private float markerGrabPixels = 32;
         private bool draggingMarker;
@@ -58,6 +62,7 @@ namespace WayGuide.Navigation
         private IEnumerator Calculate()
         {
             int revision = Session.Revision;
+            // Endpoint edits advance the revision so an obsolete asynchronous result cannot reappear.
             yield return null; // Present the calculating state before native queries.
             yield return Planner.Calculate(Session.Origin, Session.Destination, Session.Preference, (route, error) =>
             { if (Session.Revision == revision) Session.Finish(route, error); });
@@ -110,6 +115,11 @@ namespace WayGuide.Navigation
             preference.gameObject.SetActive(Planner.HasElevator && Session.Origin != null && Session.Destination != null && Session.Origin.Floor != Session.Destination.Floor);
             preferenceLabel.text = Session.Preference == ConnectorKind.Stairs ? "Use stairs" : "Use elevator";
             styleLabel.text = "Route: " + display.Style; animationLabel.text = display.Animated ? "Motion: on" : "Motion: off";
+            RefreshStatus();
+        }
+        // Keep message precedence separate from button/marker updates: errors outrank pending instructions.
+        private void RefreshStatus()
+        {
             if (Session.Status == CalculationStatus.Calculating) status.text = "Calculating route…";
             else if (Session.Error != null) status.text = Session.Error;
             else if (Session.Route != null) status.text = Session.Route.StairFallback ? "Route ready · Elevator route unavailable; stairs required." : "Route ready · Switch floors or view All floors.";

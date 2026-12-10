@@ -324,3 +324,75 @@ SDK/NDK/OpenJDK presence is not a successful packaging or device compatibility c
 6. Record OS version, screen layout, errors, route-calculation responsiveness and measured
    Profiler frame time/memory if profiling. Do not infer 60 FPS or accessibility from the demo.
    Report Android-specific failures before proceeding to real-model integration.
+
+## M2.1 manual camera verification
+
+Run from Bootstrap at portrait aspect. These are owner checks; synthetic tests do not prove
+physical mouse feel or Android touch usability.
+
+1. On Campus, pan with left drag/one finger and zoom at an off-center cursor/midpoint. Try
+   right-drag/twist: orientation must stay fixed. Reset view and enter the supported building.
+2. In All floors, verify the existing separation, floor order and vertical scrolling. Right-drag
+   and twist must not rotate the overview; pinch must not turn it into a zoomable map.
+3. Select Ground floor. Right-drag horizontally across the screen twice (180 degrees per screen
+   width by default) for a full orbit. Try vertical right-drag: no vertical orbit or roll. Keep
+   a feature at the focus and check distance and approximately 60-degree inclination stay fixed.
+4. Scroll one wheel step at an off-center feature: zoom should change visibly (about 16.5% closer
+   at .18 sensitivity) while retaining the cursor anchor unless a movement boundary is reached.
+   Compare .10 and .25 in Main Camera > Map Camera > Zoom > Mouse Wheel Zoom Sensitivity;
+   restore .18. Pinch response and overview scroll must not change with this field.
+5. At several yaw angles pan horizontally/vertically; verify screen-relative motion and focus
+   bounds. Select a room clear of the Canvas, choose and confirm a destination; place a corridor
+   origin, drag its pending marker, then confirm. Right-drag must neither select nor move markers.
+6. Calculate a same-floor and a cross-floor route. Orbit around walls: lines remain on their
+   floors, endpoints stay put and no calculation state appears. Switch floors and All floors;
+   overview returns to fixed orientation and route/session remain. Returning to Campus clears it.
+7. On Android (use the existing development-APK instructions above), use two fingers away from
+   UI: pinch, twist, then both simultaneously. Small twists below 3 degrees should not rotate.
+   Add/remove the second finger, replace one finger, cross the +/-180 angle and briefly add a
+   third finger. There must be no abrupt pan/zoom/orientation jump or accidental room selection.
+8. Start gestures over buttons; camera must remain unaffected. Switch floor/overview while a
+   pointer remains held, then release and start again. Background/resume the application during
+   a gesture: held/stale input must not resume; a new gesture must work. During loading/reset
+   transitions no camera input may leak through. Repeat with mixed mouse buttons on Windows.
+9. Inspect editable scene objects, markers and Canvas; tune only saved settings. Record device,
+   OS, aspect, input hardware, outcomes and any issues. Do not treat these instructions as an
+   executed physical-device test or an APK-build claim.
+
+## M2.1 automated evidence — 2026-12-10
+
+Unity 6000.6.12f1 on Windows, batch mode with graphics (no -nographics). Migration compiled and
+saved Campus/Building_Prototype successfully, exit 0. Final PlayMode compilation reported no C#
+errors or warnings. EditMode: **29/29 passed**, 0 failed/skipped. Final PlayMode: **26/26 passed**,
+0 failed/skipped: all 18 existing tests plus 8 new CameraRefinementTests. Total **55 passing**.
+The existing M0 Version Control assertion passes with the owner's current Visible Meta Files
+setting; this milestone did not overwrite that setting. Owner Android compression stays excluded.
+
+New coverage includes complete yaw orbit/wrap and pitch/roll/focus/distance preservation; unchanged
+floor matrices; campus/overview/transition locks; right-button ownership and UI blocking; stable
+touch IDs, angle wrap, threshold, pinch/twist and count/cancel transitions; normalized/native wheel
+units, sensitivity independence, zoom bounds and rotated cursor anchor; camera-relative pan,
+room selection, arbitrary origin and marker drag after rotation; unchanged route/query count;
+positive smoothing, simulated focus callbacks and held-input cancellation across mode changes.
+
+The first new-suite run was 24/25: its room target projected behind the navigation Canvas, and
+UI blocking correctly rejected the click. The fixture now frames the room in the clear viewport;
+no product UI gate or existing test was weakened. Rerun 25/25, then final expanded suite 26/26.
+The initial migration attempt could not acquire the open project; it was rerun after the owner
+saved and closed Unity. Logs also report a licensing-client protocol mismatch and unavailable
+access-token update; Unity launched the compatible client, used its license and completed runs.
+These are environment diagnostics, not project compiler errors. No credentials were stored.
+
+Local ignored evidence: Logs/M21/setup2.log, editmode.xml/log, playmode-final.xml/log and exit
+files. Final PlayMode duration 24.3533 seconds; EditMode duration 0.4104 seconds. No Android APK,
+physical touch, hardware wheel feel, manual UI walkthrough or device performance claim is made.
+
+Reproduce with the project closed (replace the result/log basename for each suite):
+
+```powershell
+& 'C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe' -batchmode -projectPath 'C:\Users\inven\Desktop\Unity\WayGuide' -runTests -testPlatform EditMode -testResults 'Logs/M21/editmode.xml' -logFile 'Logs/M21/editmode.log'
+& 'C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe' -batchmode -projectPath 'C:\Users\inven\Desktop\Unity\WayGuide' -runTests -testPlatform PlayMode -testResults 'Logs/M21/playmode-final.xml' -logFile 'Logs/M21/playmode-final.log'
+```
+
+Wait for each Editor process to exit before starting the next. Test runner controls exit; do not
+add -quit. Review XML totals/failures and logs; a launched process alone is not verification.

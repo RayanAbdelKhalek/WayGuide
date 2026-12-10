@@ -20,11 +20,14 @@ namespace WayGuide.Navigation
         [Min(.01f), Tooltip("Approximate actual walking length along stairs, in model metres.")]
         public float walkingLength = 8;
     }
+    /// <summary>Explicit physical stair/elevator links between fixed floor approaches; not a NavMesh bridge.</summary>
     public sealed class NavigationConnector : MonoBehaviour
     {
+        [Header("Identity and availability")]
         [SerializeField] private string stableId;
         [SerializeField] private ConnectorKind kind;
         [SerializeField] private bool available = true;
+        [Header("Fixed approach points and physical costs")]
         [SerializeField] private ConnectorStop[] stops;
         [SerializeField] private StairConnection[] stairConnections;
         public string Id => stableId;

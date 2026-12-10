@@ -16,18 +16,20 @@ namespace WayGuide.Campus
         public SelectableBuilding[] Buildings => buildings;
         private void OnEnable()
         {
-            gestures.Dragged += cameraRig.Pan; gestures.Zoomed += cameraRig.Zoom;
+            gestures.Dragged += Pan; gestures.Zoomed += cameraRig.Zoom; gestures.WheelScrolled += cameraRig.ZoomWheel;
             gestures.Pressed += Press; gestures.Released += Release; gestures.Tapped += Tap;
             gestures.GestureBegan += cameraRig.StopMotion;
         }
         private void OnDisable()
         {
-            gestures.Dragged -= cameraRig.Pan; gestures.Zoomed -= cameraRig.Zoom;
+            gestures.Dragged -= Pan; gestures.Zoomed -= cameraRig.Zoom; gestures.WheelScrolled -= cameraRig.ZoomWheel;
             gestures.Pressed -= Press; gestures.Released -= Release; gestures.Tapped -= Tap;
             gestures.GestureBegan -= cameraRig.StopMotion;
         }
         protected override void Update()
         { base.Update(); if (MessageVisible && Time.unscaledTime >= hideMessageAt) DismissMessage(); }
+        private void Pan(Vector2 from, Vector2 to)
+        { if (gestures.IsTouchGesture) cameraRig.PanTouch(from, to); else cameraRig.Pan(from, to); }
         private SelectableBuilding Hit(Vector2 position)
         {
             if (!Physics.Raycast(cameraRig.Camera.ScreenPointToRay(position), out var hit, 1000, selectionLayers)) return null;

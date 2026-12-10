@@ -381,3 +381,11 @@ Do not install Cinemachine, Addressables or third-party dependencies.
 Use the new Input System as the active input backend.
 
 Report the resolved package versions and any compatibility issues.
+
+## Current approved refinement
+
+The owner-approved M2.1 brief is preserved in [Milestone21Brief.md](Milestone21Brief.md).
+It adds individual-floor camera rotation, fixes wheel units, improves code/configuration
+readability and establishes permanent CodeGuide/ConfigurationGuide maintenance. M3 remains
+unapproved. The offline Localization dependency exception in AGENTS.md continues to supersede
+the original blanket Addressables prohibition; M2.1 adds no packages.

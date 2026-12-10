@@ -4,16 +4,20 @@ using UnityEngine;
 namespace WayGuide.Navigation
 {
     public enum RouteStyle { Solid, Dashed, Arrows }
+    /// <summary>Projects route data into pooled local-space renderers/markers; presentation motion requires no graph work.</summary>
     public sealed class RouteDisplay : MonoBehaviour
     {
+        [Header("Shared material and marker prefabs")]
         [SerializeField] private Material routeMaterial;
         [SerializeField] private GameObject originMarkerPrefab;
         [SerializeField] private GameObject destinationMarkerPrefab;
         [SerializeField] private GameObject connectorMarkerPrefab;
-        [SerializeField, Min(.01f)] private float width = .28f;
+        [Header("Route appearance")]
+        [SerializeField, Min(.01f), Tooltip("Line width in model metres.")] private float width = .28f;
         [SerializeField, Min(0)] private float heightOffset = .16f;
         [SerializeField] private Color routeColor = new Color(.05f, .4f, .9f);
-        [SerializeField, Min(.1f)] private float patternLength = 1.3f;
+        [Header("Directional pattern")]
+        [SerializeField, Min(.1f), Tooltip("Length of one dash/arrow repeat in model metres.")] private float patternLength = 1.3f;
         [SerializeField] private float animationSpeed = .6f;
         private readonly List<LineRenderer> lines = new List<LineRenderer>();
         private MaterialPropertyBlock properties;
@@ -64,6 +68,7 @@ namespace WayGuide.Navigation
                     line.alignment = LineAlignment.TransformZ; line.numCornerVertices = 2; line.numCapVertices = 2; lines.Add(line);
                 }
                 var renderer = lines[index++]; renderer.transform.SetParent(route.Nodes[edge.From].Floor.Floor.PresentationRoot, false);
+                // TransformZ lays the ribbon on the floor. Invert that rotation for points so stored floor-local paths stay unchanged.
                 renderer.transform.localPosition = Vector3.up * heightOffset; renderer.transform.localRotation = Quaternion.Euler(90, 0, 0);
                 renderer.widthMultiplier = width; renderer.positionCount = edge.Corners.Length;
                 for (int i = 0; i < edge.Corners.Length; i++) renderer.SetPosition(i, Quaternion.Inverse(renderer.transform.localRotation) * edge.Corners[i]);

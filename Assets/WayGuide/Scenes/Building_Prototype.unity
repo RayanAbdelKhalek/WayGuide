@@ -7574,11 +7574,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: WayGuide.Runtime::WayGuide.Camera.MapCamera
   viewCamera: {fileID: 709777211}
   viewingAngle: 60
+  defaultYaw: 0
+  mousePanSensitivity: 0.85
+  touchPanSensitivity: 0.85
   minimumDistance: 6
   maximumDistance: 120
-  panSensitivity: 0.85
-  zoomSensitivity: 1
-  smoothing: 16
+  mouseWheelZoomSensitivity: 0.18
+  touchPinchSensitivity: 1
+  mouseRotationSensitivity: 180
+  touchRotationSensitivity: 1
+  rotationSmoothing: 18
+  panSmoothing: 16
   inertiaDecay: 7
   movementBounds:
     serializedVersion: 2
@@ -13435,6 +13441,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: WayGuide.Runtime::WayGuide.Camera.PointerGestures
   dragThreshold: 0.012
   tapDuration: 0.45
+  twistThreshold: 3
+  minimumTouchSpan: 20
 --- !u!114 &1124895474
 MonoBehaviour:
   m_ObjectHideFlags: 0

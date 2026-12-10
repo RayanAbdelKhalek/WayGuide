@@ -188,3 +188,35 @@ systems remain undecided or deferred as documented. Dates do not override verifi
 Tool guidance used: Unity onboarding, feature implementation and build validation;
 Unity CLI `unity-cli.md` / `references/build-run-test.md`, and
 `unity-package-management.md` (Editor C# package API fallback).
+
+## 2026-12-10 — M2.1 camera and maintainability refinement
+
+Inspected approved M2 HEAD 494551f30f62cd214565b1f68ec09fbbaeefe7c5, existing runtime/Editor/test
+scripts and saved references. Preserved the owner's Android build-profile compression change.
+No Unity version, package, bake, navigation architecture or unrelated UI changes were needed.
+
+Implemented focus-based horizontal orbit, separate right-button/touch-twist events and device
+sensitivities. Rotation is individual-floor-only, keeps pitch/roll/distance and fixed roots,
+and does not calculate routes. Touch IDs, pair rebasing, threshold consumption and release-after-
+cancel handle mixed/interrupted input. CameraState includes yaw; overview restores yaw zero.
+Fixed double normalization of Input System wheel steps: .001 old log-distance per step becomes
+.18 configurable per normalized step; pinch remains 1 and overview scrolling remains unchanged.
+
+Reviewed every project-owned script. Decomposed gesture ownership, Dijkstra nearest/reconstruction
+and status formatting; named the query batch constant; added explanations of registration,
+query isolation, cache invalidation, route placement and lifecycle. Added Inspector sections and
+migration attributes. One-time CameraSetup saved only new/migrated settings in the two scenes;
+all existing fileIDs and object-reference lines remain unchanged. No scripts/assets moved.
+Historical one-time authoring helper duplication remains intentionally, avoiding a risky framework.
+
+Created CodeGuide.md and ConfigurationGuide.md with actual files, flow diagrams, algorithms,
+Inspector paths, units, effects and rebake steps. Updated permanent readability/documentation
+rules in AGENTS.md plus architecture, decisions, roadmap, requirements, README and testing.
+Original owner scope/authorization is retained in Milestone21Brief.md. M3 remains unstarted.
+
+Verified Unity compilation and 29 EditMode + 26 PlayMode = 55 passes, zero final failures/skips.
+All 47 original tests retained; eight added. First new room-selection fixture hit UI; reframed
+its target without weakening selection gates. Focus/mode cancellation and smoothing tested.
+Startup licensing diagnostics recovered; no C# warning/error. See Testing.md for log paths,
+iterations and manual desktop/Android instructions. Physical device feel and APK builds remain
+unverified. Commit/push authorized by the owner; Git history records the final milestone hash.

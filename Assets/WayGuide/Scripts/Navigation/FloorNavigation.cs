@@ -9,9 +9,11 @@ namespace WayGuide.Navigation
     /// <summary>A unique agent type is the query namespace for this floor, independent of elevation or area slots.</summary>
     public sealed class FloorNavigation : MonoBehaviour
     {
+        [Header("Fixed floor registration")]
         [SerializeField] private FloorPresentation floor;
         [SerializeField] private NavMeshSurface surface;
-        [SerializeField, Min(.01f)] private float snappingTolerance = .45f;
+        [Header("Query validation")]
+        [SerializeField, Min(.01f), Tooltip("Maximum snap distance in world metres. Does not provide floor isolation.")] private float snappingTolerance = .45f;
         [SerializeField] private Bounds localQueryBounds = new Bounds(Vector3.zero, new Vector3(30, 3, 25));
         public FloorPresentation Floor => floor;
         public NavMeshSurface Surface => surface;
@@ -21,6 +23,7 @@ namespace WayGuide.Navigation
             surface.transform == floor.NavigationRoot && !floor.NavigationRoot.IsChildOf(floor.PresentationRoot);
         public Vector3 ToWorld(Vector3 local) => floor.NavigationRoot.TransformPoint(local);
         public Vector3 ToLocal(Vector3 world) => floor.NavigationRoot.InverseTransformPoint(world);
+        /// <summary>Undo visual placement before querying the fixed navigation frame; never query with an exploded-world hit.</summary>
         public Vector3 VisualToLocal(Vector3 world) => floor.PresentationRoot.InverseTransformPoint(world);
         public bool TrySample(Vector3 local, out Vector3 sampled, float tolerance = -1)
         {

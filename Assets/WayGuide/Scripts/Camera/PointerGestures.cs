@@ -6,34 +6,59 @@ using UnityEngine.InputSystem;
 
 namespace WayGuide.Camera
 {
-    /// <summary>Raw Input System polling is isolated from camera and selection behavior.</summary>
+    /// <summary>Interprets pointer ownership and gestures; views decide which camera operations their mode permits.</summary>
     public sealed class PointerGestures : MonoBehaviour
     {
-        [SerializeField, Range(.001f, .05f)] private float dragThreshold = .012f;
-        [SerializeField, Range(.1f, 1f)] private float tapDuration = .45f;
+        [Header("Selection thresholds")]
+        [SerializeField, Range(.001f, .05f), Tooltip("Travel as a fraction of the smaller screen dimension before a drag begins.")]
+        private float dragThreshold = .012f;
+        [SerializeField, Range(.1f, 1f), Tooltip("Maximum tap duration in unscaled seconds.")]
+        private float tapDuration = .45f;
+        [Header("Touch twist")]
+        [SerializeField, Range(0, 15), Tooltip("Accumulated twist degrees before rotation begins. Resets for each finger pair.")]
+        private float twistThreshold = 3;
+        [SerializeField, Min(1), Tooltip("Minimum finger separation in screen pixels for stable pinch/twist calculations.")]
+        private float minimumTouchSpan = 20;
+
         public event Action<Vector2, Vector2> Dragged;
         public event Action<Vector2, float> Zoomed;
+        public event Action<Vector2, float> WheelScrolled;
+        public event Action<float> MouseRotated;
+        public event Action<float> TouchRotated;
         public event Action<Vector2> Tapped;
         public event Action<Vector2> Pressed;
         public event Action Released;
         public event Action PointerEnded;
         public event Action GestureBegan;
+
         private readonly GestureClassifier classifier = new GestureClassifier();
         private readonly List<RaycastResult> uiHits = new List<RaycastResult>(16);
         private PointerEventData pointer;
         private EventSystem pointerSystem;
-        private int previousCount;
-        private Vector2 previousPosition;
-        private float previousSpan;
-        private bool waitForRelease;
-        public bool Interacting => previousCount > 0;
+        private int previousCount, previousFirstId, previousSecondId;
+        private Vector2 previousPosition, previousPair;
+        private float previousSpan, accumulatedTwist;
+        private bool waitForRelease, blockedGesture, twistStarted, rightGesture;
+        public bool IsTouchGesture { get; private set; }
+        public bool Interacting => previousCount > 0 || rightGesture;
         private Vector2 Normalize(Vector2 position) => position / Mathf.Max(1, Mathf.Min(Screen.width, Screen.height));
+
+        /// <summary>Input System already normalizes wheel steps by default; only legacy native Windows units need /120.</summary>
+        public static float NormalizeWheelDelta(float rawDelta)
+        {
+            bool nativeWindows = InputSystem.settings.scrollDeltaBehavior == InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange &&
+                (Application.platform == RuntimePlatform.WindowsEditor || Application.platform == RuntimePlatform.WindowsPlayer);
+            return rawDelta / (nativeWindows ? 120f : 1f);
+        }
 
         public bool IsOverUI(Vector2 position)
         {
             if (EventSystem.current == null) return false;
             if (pointer == null || pointerSystem != EventSystem.current)
-            { pointerSystem = EventSystem.current; pointer = new PointerEventData(pointerSystem); }
+            {
+                pointerSystem = EventSystem.current;
+                pointer = new PointerEventData(pointerSystem);
+            }
             pointer.position = position;
             uiHits.Clear();
             EventSystem.current.RaycastAll(pointer, uiHits);
@@ -42,56 +67,127 @@ namespace WayGuide.Camera
 
         public void Cancel()
         {
-            classifier.Suppress(); previousCount = 0; previousSpan = 0;
-            waitForRelease = true; Released?.Invoke(); PointerEnded?.Invoke();
+            classifier.Suppress();
+            previousCount = 0;
+            previousSpan = 0;
+            accumulatedTwist = 0;
+            twistStarted = rightGesture = false;
+            waitForRelease = true;
+            Released?.Invoke();
+            PointerEnded?.Invoke();
         }
         private void OnDisable() => Cancel();
         private void OnApplicationFocus(bool focused) { if (!focused) Cancel(); }
 
         private void Update()
         {
-            int count = 0;
-            Vector2 first = default, second = default;
-            if (Touchscreen.current != null)
-            {
-                foreach (var touch in Touchscreen.current.touches)
-                {
-                    if (!touch.press.isPressed) continue;
-                    if (count == 0) first = touch.position.ReadValue();
-                    else if (count == 1) second = touch.position.ReadValue();
-                    count++;
-                }
-            }
-            bool touchActive = count > 0;
+            int count = ReadTouches(out var first, out var second, out int firstId, out int secondId);
+            IsTouchGesture = count > 0;
             var mouse = Mouse.current;
-            if (!touchActive && mouse != null)
+            bool rightHeld = !IsTouchGesture && mouse != null && mouse.rightButton.isPressed;
+            if (!IsTouchGesture && mouse != null)
             {
                 first = mouse.position.ReadValue();
                 count = mouse.leftButton.isPressed ? 1 : 0;
             }
             if (waitForRelease)
-            { if (count == 0) waitForRelease = false; return; }
+            {
+                if (count == 0 && !rightHeld) waitForRelease = false;
+                return;
+            }
+            if (rightHeld || rightGesture)
+            {
+                ProcessRightMouse(first, rightHeld, count > 0);
+                return;
+            }
+            ProcessPointers(count, first, second, firstId, secondId);
+            if (!IsTouchGesture && count == 0 && mouse != null && !IsOverUI(first))
+            {
+                float scroll = mouse.scroll.ReadValue().y;
+                if (Mathf.Abs(scroll) > .01f) WheelScrolled?.Invoke(first, scroll);
+            }
+        }
 
+        private int ReadTouches(out Vector2 first, out Vector2 second, out int firstId, out int secondId)
+        {
+            int count = 0;
+            first = second = default;
+            firstId = secondId = int.MaxValue;
+            if (Touchscreen.current == null) return count;
+            // Sort by touch ID, not array slot: a reordered pair must not look like a 180-degree twist.
+            foreach (var touch in Touchscreen.current.touches)
+            {
+                if (!touch.press.isPressed) continue;
+                count++;
+                int id = touch.touchId.ReadValue();
+                Vector2 position = touch.position.ReadValue();
+                if (id < firstId) { secondId = firstId; second = first; firstId = id; first = position; }
+                else if (id < secondId) { secondId = id; second = position; }
+            }
+            return count;
+        }
+
+        private void ProcessRightMouse(Vector2 position, bool held, bool anotherPointer)
+        {
+            if (!held) { Cancel(); return; }
+            if (!rightGesture)
+            {
+                rightGesture = true;
+                blockedGesture = anotherPointer || IsOverUI(position);
+                classifier.Suppress();
+                previousCount = 0;
+                Released?.Invoke();
+                PointerEnded?.Invoke();
+                GestureBegan?.Invoke();
+            }
+            else if (!blockedGesture && !anotherPointer)
+                MouseRotated?.Invoke((position.x - previousPosition.x) / Mathf.Max(1, Screen.width));
+            if (anotherPointer) blockedGesture = true;
+            previousPosition = position;
+        }
+
+        private void ProcessPointers(int count, Vector2 first, Vector2 second, int firstId, int secondId)
+        {
             Vector2 center = count >= 2 ? (first + second) * .5f : first;
-            float span = count >= 2 ? Vector2.Distance(first, second) : 0;
+            Vector2 pair = second - first;
+            float span = count >= 2 ? pair.magnitude : 0;
+            bool samePointers = count == previousCount && firstId == previousFirstId && secondId == previousSecondId;
+
             if (count > 0 && previousCount == 0)
             {
-                classifier.Begin(Normalize(center), Time.unscaledTime, IsOverUI(first) || (count >= 2 && IsOverUI(second)));
-                blockedGesture = classifier.Suppressed;
+                blockedGesture = IsOverUI(first) || (count >= 2 && IsOverUI(second));
+                classifier.Begin(Normalize(center), Time.unscaledTime, blockedGesture);
                 GestureBegan?.Invoke();
-                if (!classifier.Suppressed && count == 1) Pressed?.Invoke(first);
+                if (!blockedGesture && count == 1) Pressed?.Invoke(first);
             }
             if (count >= 2)
             {
-                PointerEnded?.Invoke();
-                if (previousCount < 2) blockedGesture |= IsOverUI(second);
-                classifier.Suppress(); Released?.Invoke();
-                // A gesture begun on UI stays blocked for its entire lifetime.
-                if (previousCount >= 2 && !blockedGesture && previousSpan > 1 && span > 1)
+                PointerEnded?.Invoke(); // Pinch/twist owns this gesture, never the origin marker.
+                classifier.Suppress();
+                Released?.Invoke();
+                if (!samePointers) blockedGesture |= IsOverUI(first) || IsOverUI(second);
+                if (count == 2 && samePointers && !blockedGesture && span >= minimumTouchSpan && previousSpan >= minimumTouchSpan)
+                {
                     Zoomed?.Invoke(center, Mathf.Log(span / previousSpan));
+                    float angleDelta = Vector2.SignedAngle(previousPair, pair); // shortest signed angle across +/-180
+                    accumulatedTwist += angleDelta;
+                    if (!twistStarted && Mathf.Abs(accumulatedTwist) >= twistThreshold)
+                    {
+                        twistStarted = true;
+                        // Consume the dead zone rather than applying a threshold-sized jump.
+                        TouchRotated?.Invoke(accumulatedTwist - Mathf.Sign(accumulatedTwist) * twistThreshold);
+                    }
+                    else if (twistStarted) TouchRotated?.Invoke(angleDelta);
+                }
+                else { accumulatedTwist = 0; twistStarted = false; }
             }
-            if (count > 0 && count != previousCount && previousCount > 0) { classifier.Suppress(); Released?.Invoke(); }
-            if (count == 1 && previousCount == 1 && !blockedGesture)
+            if (count > 0 && previousCount > 0 && !samePointers)
+            {
+                classifier.Suppress();
+                Released?.Invoke();
+                PointerEnded?.Invoke();
+            }
+            if (count == 1 && samePointers && !blockedGesture)
             {
                 classifier.Move(Normalize(first), dragThreshold);
                 if (classifier.Dragging) { Released?.Invoke(); Dragged?.Invoke(previousPosition, first); }
@@ -102,13 +198,12 @@ namespace WayGuide.Camera
                 Released?.Invoke();
                 if (classifier.IsTap(Time.unscaledTime, tapDuration)) Tapped?.Invoke(previousPosition);
             }
-            if (!touchActive && count == 0 && previousCount == 0 && mouse != null && !IsOverUI(first))
-            {
-                float scroll = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(scroll) > .01f) Zoomed?.Invoke(first, scroll / 120f * .12f);
-            }
-            previousCount = count; previousPosition = center; previousSpan = span;
+            previousCount = count;
+            previousPosition = center;
+            previousPair = pair;
+            previousSpan = span;
+            previousFirstId = firstId;
+            previousSecondId = secondId;
         }
-        private bool blockedGesture;
     }
 }

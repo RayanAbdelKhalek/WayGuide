@@ -15,6 +15,7 @@ namespace WayGuide.Core
         public virtual void Bind(SceneFlow flow) { Flow = flow; }
         public void SetInteraction(bool allowed)
         {
+            cameraRig.InteractionEnabled = allowed;
             gestures.Cancel(); gestures.enabled = allowed;
             cameraRig.StopMotion();
             if (interfaceCanvas != null) interfaceCanvas.GetComponent<CanvasGroup>().interactable = allowed;

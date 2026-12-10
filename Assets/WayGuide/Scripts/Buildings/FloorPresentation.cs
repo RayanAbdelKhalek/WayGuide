@@ -3,16 +3,20 @@ using UnityEngine;
 
 namespace WayGuide.Buildings
 {
+    /// <summary>Registers a floor's identity, fixed navigation frame and movable visual frame, with cached framing bounds.</summary>
     public sealed class FloorPresentation : MonoBehaviour
     {
+        [Header("Floor identity")]
         [SerializeField] private string stableId;
         [SerializeField] private string displayName;
         [SerializeField] private int level;
+        [Header("Coordinate registration")]
         [SerializeField] private Transform navigationRoot;
         [SerializeField] private Transform presentationRoot;
         [SerializeField] private Transform modelRoot;
         [SerializeField] private Collider[] selectionColliders;
         [SerializeField] private Transform labelAnchor;
+        [Header("Framing bounds")]
         [SerializeField] private bool calculateModelBounds = true;
         [SerializeField] private Bounds framingBounds = new Bounds(Vector3.zero, new Vector3(20, 2, 14));
         private Vector3 restPosition;

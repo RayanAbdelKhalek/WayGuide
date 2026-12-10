@@ -60,7 +60,7 @@ This is a strict requirement:
 
 ## Repository workflow
 
-- Current approved scope is M2 only. M1 commit 567d22878298975f516fb8bcf070c1acf41aedff was manually verified and approved. Obtain explicit owner approval before M3 or any subsequent milestone.
+- Current approved scope is M2.1 only. M2 commit 494551f30f62cd214565b1f68ec09fbbaeefe7c5 was manually verified and approved. Obtain explicit owner approval before M3 or any subsequent milestone.
 - Read Docs/Requirements.md, Docs/Architecture.md, Docs/TechnicalDecisions.md and Docs/DevelopmentLog.md before work.
 - Inspect Git status and existing assets first. Preserve unrelated work and metadata. Never change Unity versions without approval.
 - Use Unity 6000.6.12f1, URP, C#, Android-first portrait and Windows development; all application features must work offline.
@@ -69,9 +69,35 @@ This is a strict requirement:
 - Use WayGuide feature namespaces; runtime must not reference Editor assemblies. Add assemblies only at meaningful boundaries.
 - Generate scenes/assets with explicit Editor tools when useful; all static content must remain saved and editable. Never generate static UI or scene geometry at runtime.
 - Bootstrap stays loaded; load/unload content scenes additively. Do not silently replace this architecture with persistent singleton objects.
-- Keep navigation coordinates independent from presentation transforms and enforce per-floor NavMesh query isolation when implementing M2.
+- Keep navigation coordinates independent from presentation transforms and enforce per-floor NavMesh query isolation in all navigation work.
 - Compile using the installed Editor, run relevant EditMode/PlayMode tests, inspect logs and serialized references, then review the diff. Static inspection is not compilation.
 - Report actual test counts and failures. Do not call a milestone complete if critical verification is unavailable.
-- Commit only relevant verified milestone work, then push to configured main (owner authorization in Docs/Milestone2Brief.md supersedes prior no-push instructions). Never force-push, rewrite published history, change remotes/authentication, or commit credentials/generated files. Preserve the owner Android compression change outside milestone commits.
+- Commit only relevant verified milestone work, then push to configured main (owner authorization in Docs/Milestone21Brief.md continues automatic commit/push). Never force-push, rewrite published history, change remotes/authentication, or commit credentials/generated files. Preserve the owner Android compression change outside milestone commits.
 - Update the development log and testing evidence at each milestone. Stop at the assigned milestone boundary.
 
+
+## Permanent readability and documentation standards
+
+- Organize scripts by feature/system responsibility; separate runtime, Editor and tests. Use
+  consistent namespaces and descriptive filenames matching the primary class. Avoid generic
+  utility collections, speculative frameworks and unused abstractions.
+- Use descriptive class, method, variable and serialized-field names, consistent C# conventions
+  and intent-revealing names. Avoid unexplained abbreviations.
+- Keep methods focused. Extract complex operations into named methods when this helps the
+  reader, reduce deep nesting where practical, and keep dependencies explicit. Do not add
+  interfaces, inheritance, patterns or indirection without a concrete requirement.
+- Explain why: assumptions, coordinate conversions, non-obvious Unity behavior, calculations,
+  algorithm steps, edge cases, input-state transitions, performance decisions and architectural
+  restrictions. Add concise class explanations to significant components, method explanations
+  for complex operations and XML documentation for useful public/reusable APIs. Avoid comments
+  repeating obvious code; update explanations whenever behavior changes.
+- Avoid unexplained hardcoded tuning values. Expose useful application settings through existing
+  Inspector components or suitable configuration assets, with logical headers, useful tooltips,
+  units and valid ranges. Make configuration discoverable without unrelated source reading.
+- Write implementations a software engineering student can follow, modify and explain.
+  Explain correct algorithms rather than replacing them with inaccurate simplifications.
+  Avoid complexity without practical benefit; the owner must be able to maintain the project.
+- Maintain Docs/CodeGuide.md whenever a milestone introduces, removes or substantially changes
+  a system. Maintain Docs/ConfigurationGuide.md whenever important Inspector settings change.
+  Keep both synchronized with actual code, paths, units and workflows in every milestone;
+  never postpone this documentation until final submission.

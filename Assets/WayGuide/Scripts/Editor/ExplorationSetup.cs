@@ -214,7 +214,7 @@ namespace WayGuide.Editor
             var camera = Object.FindAnyObjectByType<UnityEngine.Camera>();
             var root = new GameObject("BuildingExploration"); var view = root.AddComponent<BuildingView>();
             var rig = camera.gameObject.AddComponent<MapCamera>(); Set(rig, "viewCamera", camera);
-            Set(rig, "minimumDistance", 6f); Set(rig, "maximumDistance", 120f); Set(rig, "panSensitivity", .85f);
+            Set(rig, "minimumDistance", 6f); Set(rig, "maximumDistance", 120f); Set(rig, "mousePanSensitivity", .85f); Set(rig, "touchPanSensitivity", .85f);
             var gestures = root.AddComponent<PointerGestures>();
             var floors = new List<Object>();
             string[] names = { "Ground floor", "First floor", "Second floor" };

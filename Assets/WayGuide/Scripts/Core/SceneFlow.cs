@@ -11,10 +11,12 @@ namespace WayGuide.Core
     /// <summary>One Bootstrap-owned transition coordinator. Keeps the source until the destination is usable.</summary>
     public sealed class SceneFlow : MonoBehaviour
     {
+        [Header("Persistent Bootstrap Canvas")]
         [SerializeField] private CanvasGroup loadingScreen;
         [SerializeField] private TMP_Text loadingText;
         [SerializeField] private GameObject errorPanel;
         [SerializeField] private TMP_Text errorText;
+        [Header("Transition timing (seconds)")]
         [SerializeField, Min(0)] private float fadeDuration = .2f;
         [SerializeField, Min(0)] private float approachDuration = .3f;
         private string campusPath;
@@ -54,6 +56,7 @@ namespace WayGuide.Core
         private IEnumerator Transition(string path, bool returning, Vector3 focus)
         {
             var source = Current;
+            // Retain the source scene until the destination has a usable view, allowing recovery without reconstructing it.
             if (!returning) yield return source.CameraRig.Approach(focus, approachDuration);
             loadingText.text = returning ? "Returning to campus…" : "Opening building…";
             loadingScreen.blocksRaycasts = true;

@@ -6,8 +6,10 @@ using Unity.AI.Navigation;
 
 namespace WayGuide.Navigation
 {
+    /// <summary>Builds native-path weighted graphs, caches fixed connector edges, then resolves all endpoint candidates.</summary>
     public sealed class RoutePlanner
     {
+        private const int QueriesPerFrame = 8;
         private readonly FloorNavigation[] floors;
         private readonly NavigationConnector[] connectors;
         private readonly List<RouteNode> fixedNodes = new List<RouteNode>();
@@ -19,6 +21,7 @@ namespace WayGuide.Navigation
         public RoutePlanner(FloorNavigation[] floors, NavigationConnector[] connectors) { this.floors = floors; this.connectors = connectors; }
         public void Invalidate() => cached = false;
         public bool HasElevator { get { if (connectors != null) foreach (var c in connectors) if (c != null && c.Available && c.Kind == ConnectorKind.Elevator) return true; return false; } }
+        // Presentation matrices are deliberately absent: exploding floors must not invalidate fixed navigation paths.
         private int Signature()
         {
             var hash = new HashCode();
@@ -74,6 +77,7 @@ namespace WayGuide.Navigation
             int signature = Signature(), work = 0;
             if (!cached || signature != cachedSignature)
             {
+                // First create stable connector nodes and physical vertical costs, then native horizontal edges.
                 cached = false;
                 fixedNodes.Clear(); fixedEdges.Clear();
                 foreach (var c in connectors)
@@ -87,18 +91,20 @@ namespace WayGuide.Navigation
                         AddPair(fixedEdges, start + i, start + j, Mathf.Abs(c.Stops[i].approach.position.y - c.Stops[j].approach.position.y), null, c);
                 }
                 for (int i = 0; i < fixedNodes.Count; i++) for (int j = i + 1; j < fixedNodes.Count; j++)
-                    if (Horizontal(fixedNodes, fixedEdges, i, j) && ++work % 8 == 0) yield return null;
+                    if (Horizontal(fixedNodes, fixedEdges, i, j) && ++work % QueriesPerFrame == 0) yield return null;
                 cachedSignature = signature; cached = true;
             }
+            // Dynamic exits/entrances belong only to this request; never pollute the reusable fixed graph.
             var nodes = new List<RouteNode>(fixedNodes); var edges = new List<RouteEdge>(fixedEdges);
             var starts = Resolve(origin, nodes); var goals = Resolve(destination, nodes);
             if (starts.Count == 0 || goals.Count == 0) { completed(null, "No valid entrance or starting position is available."); yield break; }
             for (int i = fixedNodes.Count; i < nodes.Count; i++) for (int j = 0; j < i; j++)
-                if (Horizontal(nodes, edges, i, j) && ++work % 8 == 0) yield return null;
+                if (Horizontal(nodes, edges, i, j) && ++work % QueriesPerFrame == 0) yield return null;
             bool Allowed(RouteEdge e) => e.Connector == null || e.Connector.Kind == preference;
             var route = Dijkstra.Solve(nodes.Count, edges, starts, goals, Allowed);
             bool fallback = false;
             if (route == null && preference == ConnectorKind.Elevator)
+            // A second complete search permits stairs; the result carries a visible fallback flag.
             { route = Dijkstra.Solve(nodes.Count, edges, starts, goals); fallback = route != null; }
             completed(route == null ? null : new NavigationRoute(nodes, route, fallback), route == null ? "No complete route connects these locations. Try another location or connector preference." : null);
         }

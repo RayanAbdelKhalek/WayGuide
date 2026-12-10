@@ -7,23 +7,28 @@ using WayGuide.UI;
 
 namespace WayGuide.Buildings
 {
+    /// <summary>Owns overview/individual presentation modes and routes gestures to the permitted camera controls.</summary>
     public sealed class BuildingView : ExplorationView
     {
+        [Header("Building and floor references")]
         [SerializeField] private BuildingDefinition definition;
         [SerializeField] private FloorPresentation[] floors;
         [SerializeField] private LayerMask selectionLayers;
+        [Header("Saved Canvas bindings")]
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text hint;
         [SerializeField] private GameObject individualControls;
         [SerializeField] private Transform selectorContent;
         [SerializeField] private FloorSelectorEntry selectorPrefab;
-        [SerializeField, Range(.02f, .25f)] private float floorGap = .09f;
+        [Header("Overview spacing and scrolling")]
+        [SerializeField, Range(.02f, .25f), Tooltip("Minimum separation as a fraction of viewport height.")] private float floorGap = .09f;
         [SerializeField, Min(.1f)] private float scrollSensitivity = 1;
         [SerializeField, Min(0)] private float scrollInertia = 7;
         private FloorSelectorEntry[] entries;
         private OverviewLayout layout;
         private float scroll, scrollVelocity, aspect;
         private bool ready;
+        [Header("Navigation input ownership")]
         [SerializeField] private WayGuide.Navigation.BuildingNavigation navigation;
         public event Action ModeChanged;
         public FloorPresentation[] Floors => floors;
@@ -44,9 +49,17 @@ namespace WayGuide.Buildings
             ready = true; EnterOverview();
         }
         private void OnEnable()
-        { gestures.Dragged += Drag; gestures.Zoomed += Zoom; gestures.Tapped += Tap; gestures.GestureBegan += StopMotion; }
+        {
+            gestures.Dragged += Drag; gestures.Zoomed += Zoom; gestures.WheelScrolled += Wheel;
+            gestures.MouseRotated += cameraRig.RotateMouse; gestures.TouchRotated += cameraRig.RotateTouch;
+            gestures.Tapped += Tap; gestures.GestureBegan += StopMotion;
+        }
         private void OnDisable()
-        { gestures.Dragged -= Drag; gestures.Zoomed -= Zoom; gestures.Tapped -= Tap; gestures.GestureBegan -= StopMotion; }
+        {
+            gestures.Dragged -= Drag; gestures.Zoomed -= Zoom; gestures.WheelScrolled -= Wheel;
+            gestures.MouseRotated -= cameraRig.RotateMouse; gestures.TouchRotated -= cameraRig.RotateTouch;
+            gestures.Tapped -= Tap; gestures.GestureBegan -= StopMotion;
+        }
         private void StopMotion() { scrollVelocity = 0; cameraRig.StopMotion(); }
         public void BackToCampus() { if (Flow != null) Flow.ReturnToCampus(); }
         public void ShowOverview()
@@ -59,6 +72,7 @@ namespace WayGuide.Buildings
             IsOverview = true; SelectedFloor = null; individualControls.SetActive(false);
             title.text = definition.DisplayName + " · All floors";
             hint.text = "Drag vertically · Tap a floor to explore";
+            cameraRig.RotationEnabled = false;
             cameraRig.MovementEnabled = false; cameraRig.StopMotion(); gestures.Cancel(); scrollVelocity = 0;
             RebuildOverview();
             ModeChanged?.Invoke();
@@ -93,22 +107,29 @@ namespace WayGuide.Buildings
             }
             title.text = floor.DisplayName; individualControls.SetActive(true);
             hint.text = "Drag to pan · Pinch or scroll to zoom";
+            cameraRig.RotationEnabled = true;
             cameraRig.MovementEnabled = true; cameraRig.Frame(floor.WorldBounds);
             ModeChanged?.Invoke();
         }
         private void Drag(Vector2 from, Vector2 to)
         {
             if (navigation != null && navigation.CapturesPointer) return;
-            if (!IsOverview) { cameraRig.Pan(from, to); return; }
+            if (!IsOverview)
+            { if (gestures.IsTouchGesture) cameraRig.PanTouch(from, to); else cameraRig.Pan(from, to); return; }
             float delta = -(to.y - from.y) / Mathf.Max(1, Screen.height) * ViewHeight() * scrollSensitivity;
             SetScroll(scroll + delta); scrollVelocity = delta / Mathf.Max(.001f, Time.unscaledDeltaTime);
         }
         private float ViewHeight() => 2 * layout.Distance * Mathf.Tan(cameraRig.Camera.fieldOfView * Mathf.Deg2Rad * .5f);
         private void Zoom(Vector2 anchor, float amount)
         {
-            if (!IsOverview) { cameraRig.Zoom(anchor, amount); return; }
-            // Touch zoom is deliberately ignored in overview; wheel still scrolls.
-            if (!gestures.Interacting) { SetScroll(scroll + amount * ViewHeight() * scrollSensitivity); scrollVelocity = 0; }
+            if (!IsOverview) cameraRig.Zoom(anchor, amount);
+        }
+        private void Wheel(Vector2 anchor, float rawDelta)
+        {
+            if (!IsOverview) { cameraRig.ZoomWheel(anchor, rawDelta); return; }
+            // Deliberately retain M1 overview scrolling units; the zoom correction must not alter layout/scroll behavior.
+            SetScroll(scroll + rawDelta / 120f * .12f * ViewHeight() * scrollSensitivity);
+            scrollVelocity = 0;
         }
         public void SetScroll(float value)
         { scroll = Mathf.Clamp(value, layout.MinScroll, layout.MaxScroll); ApplyOverviewCamera(); }

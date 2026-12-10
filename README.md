@@ -56,7 +56,7 @@ Do not rerun `FoundationSetup.Create` on an authored project: it intentionally r
 to overwrite existing foundation scenes. Open and edit the saved scenes normally.
 `ExplorationSetup.ImportAndCreate` is also a one-time authoring tool, not a runtime generator.
 Read IntegrationGuide.md to replace geometry or add floors/buildings through the Inspector.
-No push to GitHub is part of milestone implementation.
+Verified milestone commits are authorized to push to the configured main branch; never force-push.
 
 M2 adds offline indoor routing: choose a floor, Set start (corridor or known room), Confirm,
 choose Destination and Confirm, then press Navigate. Cross-floor routes support stairs or
@@ -64,3 +64,12 @@ elevator preference with explicit stairs fallback. Routes persist across floor/o
 and clear on endpoint changes or campus return. See Docs/IntegrationGuide.md for saved NavMesh,
 room and connector configuration, and Docs/Testing.md for 29 EditMode / 18 PlayMode results,
 manual checks and Honor X8a development APK instructions. M3 is not yet authorized.
+
+
+M2.1 adds individual-floor horizontal orbit: right-button drag on desktop, two-finger twist on
+touch (simultaneous with pinch). Campus and overview remain fixed-orientation. Wheel zoom now
+uses normalized input correctly. To tune it, open Campus or Building_Prototype, select Main
+Camera, then Map Camera > Zoom > Mouse Wheel Zoom Sensitivity (0.18).
+See [Code Guide](Docs/CodeGuide.md) for implementation/presentation preparation and
+[Configuration Guide](Docs/ConfigurationGuide.md) for exact settings and rebake requirements.
+Physical mouse feel and Android touch remain manual checks; see [Testing](Docs/Testing.md).

@@ -1,0 +1,205 @@
+# Configuration Guide
+
+Current implementation: M0–M2.1, Unity 6000.6.12f1. Edit saved scenes outside Play Mode;
+Play Mode changes normally disappear on exit. Paths below are relative to the project.
+No camera or appearance adjustment requires a NavMesh rebake. Save modified scenes/assets.
+
+## Quick reference
+
+| Change | Open and select | Component → section → Inspector field |
+|---|---|---|
+| **Mouse-wheel zoom** | **Assets/WayGuide/Scenes/Building_Prototype.unity → Main Camera** (or Campus.unity → Main Camera) | **Map Camera → Zoom → Mouse Wheel Zoom Sensitivity**, default **0.18** |
+| Right-drag rotation | Building_Prototype → Main Camera | Map Camera → Rotation — individual floors only → Mouse Rotation Sensitivity, 180 |
+| Two-finger rotation | Same Main Camera | Map Camera → Rotation — individual floors only → Touch Rotation Sensitivity, 1 |
+| Accidental touch rotation | Building_Prototype → BuildingExploration | Pointer Gestures → Touch twist → Twist Threshold, 3 degrees |
+| Pan speed | Either scene → Main Camera | Map Camera → Panning → Mouse Pan Sensitivity / Touch Pan Sensitivity |
+| Overview spacing/scroll | Building_Prototype → BuildingExploration | Building View → Overview spacing and scrolling → Floor Gap / Scroll Sensitivity |
+| Route width/color | Building_Prototype → BuildingExploration | Route Display → Route appearance → Width / Route Color |
+| Snap tolerance | Building_Prototype → BuildingExploration → Ground floor / First floor / Second floor | Floor Navigation → Query validation → Snapping Tolerance |
+
+Inspector labels are Unity's human-readable rendering of the serialized names in parentheses
+below. Campus and building cameras are independent saved components. There is no separate
+camera-settings asset. Individual floors share the building camera configuration; M1/M2 did
+not retain individual per-floor camera states, so selecting a floor frames it afresh.
+
+## Camera settings
+
+Both scenes have a root **Main Camera** with **MapCamera**. Sections and labels are exact.
+Rotation fields are only used in individual building-floor mode, never campus or overview.
+
+| Section / field (serialized name) | Current value, units/range | Effect and follow-up |
+|---|---|---|
+| General / View Camera (`viewCamera`) | Saved Camera reference | Keep bound to this camera. Not a sensitivity setting. |
+| General / Viewing Angle (`viewingAngle`) | 60 degrees; 20–85 | Higher looks more downward; lower exposes more wall height. Re-enter view to reframe. Applies to overview inclination too. |
+| General / Default Yaw (`defaultYaw`) | 0 degrees; 0–360 | Initial horizontal orientation when framing a floor/campus. Overview explicitly uses yaw 0. No automatic per-floor memory. |
+| Panning / Mouse Pan Sensitivity (`mousePanSensitivity`) | Campus 1, building 0.85; minimum .01 | Multiplies ray-plane displacement; higher moves focus farther for a drag. |
+| Panning / Touch Pan Sensitivity (`touchPanSensitivity`) | Campus 1, building 0.85; minimum .01 | Same multiplier, independently for one finger. |
+| Zoom / Minimum Distance (`minimumDistance`) | Campus 8, building 6 model units; minimum .1 | Higher prevents close inspection; lower permits closer zoom. Keep below Maximum Distance. |
+| Zoom / Maximum Distance (`maximumDistance`) | Campus 100, building 120; minimum 1 | Higher permits farther zoom-out; lower limits it. Keep above Minimum Distance. |
+| Zoom / Mouse Wheel Zoom Sensitivity (`mouseWheelZoomSensitivity`) | .18 log-distance per normalized step; .01–1 | Higher makes wheel zoom faster. Distance multiplies by exp(-step × setting). |
+| Zoom / Touch Pinch Sensitivity (`touchPinchSensitivity`) | 1; minimum .01 | Multiplies log(new span / old span). Higher makes pinch zoom faster; 1 follows span ratio. |
+| Rotation — individual floors only / Mouse Rotation Sensitivity (`mouseRotationSensitivity`) | 180 degrees per screen-width drag; minimum 0 | Higher turns farther for the same horizontal right-drag; 0 disables that input's rotation. |
+| Same / Touch Rotation Sensitivity (`touchRotationSensitivity`) | 1 camera degree per twist degree; minimum 0 | Higher amplifies twist; 0 disables twist rotation without disabling pinch. |
+| Same / Rotation Smoothing (`rotationSmoothing`) | 18 per second; minimum 0 | Higher positive values converge faster; lower positive values feel softer. **0 is immediate**, not frozen. |
+| Smoothing and inertia / Pan Smoothing (`panSmoothing`) | 16 per second; minimum 0 | Same exponential response convention; 0 immediate. Does not soften wheel zoom. |
+| Same / Inertia Decay (`inertiaDecay`) | 7 per second; minimum 0 | Higher positive values stop coasting sooner; lower positive values coast longer. **0 disables inertia**. |
+| Movement boundaries / Movement Bounds (`movementBounds`) | X/Z Rect; inspect scene values | X/Y in this Rect represent world X/Z focus limits. Width/height enlarge allowable travel; yaw does not rotate limits. |
+| Same / Content Bounds (`contentBounds`) | World Bounds | Initial Awake framing; a selected floor supplies its own bounds afterwards. Larger envelopes require more distance. |
+| Same / Reset Duration (`resetDuration`) | .35 seconds; minimum .1 | Higher makes Reset view slower. Campus Reset uses the stored home state. |
+
+All rows: save scene; restart/re-enter view to assess initialization settings; **no rebake**.
+Boundary clamping can prevent exact cursor anchoring when the requested focus lies outside
+Movement Bounds. Limits constrain focus, not the complete camera frustum.
+
+### Why wheel zoom changed
+
+Input System's default UniformAcrossAllPlatforms behavior already supplies normalized wheel
+steps. The old code divided that value by 120 and multiplied .12: one step yielded .001,
+only about 0.1% distance change. The new .18 setting gives about 16.5% zoom-in per step
+(exp(-.18) = .8353). Native Windows input explicitly configured to KeepPlatformSpecificInputRange
+still uses /120. No delta-time multiplier or zoom smoothing was responsible. Pinch remains 1.
+These are provisional defaults verified with synthetic input, not a physical mouse feel study.
+Overview wheel scrolling deliberately keeps its old calculation and independent setting.
+
+## Gesture thresholds and input ownership
+
+Select **CampusExploration** in Campus or **BuildingExploration** in Building_Prototype;
+component **Pointer Gestures**:
+
+| Section / field | Value / units | Increase/decrease and follow-up |
+|---|---|---|
+| Selection thresholds / Drag Threshold (`dragThreshold`) | .012; .001–.05 of smaller screen dimension | Higher needs more travel before pan; lower can classify taps as drags. |
+| Selection thresholds / Tap Duration (`tapDuration`) | .45 seconds; .1–1 | Higher accepts longer stationary taps. |
+| Touch twist / Twist Threshold (`twistThreshold`) | 3 degrees; 0–15 | Higher ignores more initial twist; lower starts rotation sooner. Consumed dead zone resets with a changed pair. |
+| Touch twist / Minimum Touch Span (`minimumTouchSpan`) | 20 screen pixels; minimum 1 | Higher rejects near-overlapping fingers more conservatively; lower accepts noisier angles. |
+
+Save scene; no rebake. Right-drag is exclusive, horizontal only. A gesture that starts on UI
+is blocked. Stable touch IDs determine pair order. Changing count/IDs rebases without applying
+a delta; cancellation/focus loss waits for all pointers to release. Views control rotation
+permission; do not enable it globally to work around an input problem.
+
+## Floor layout and scene timing
+
+**Building_Prototype → BuildingExploration → Building View**:
+
+| Section / field | Meaning | Effect / steps |
+|---|---|---|
+| Overview spacing and scrolling / Floor Gap (`floorGap`) | .09 viewport-height fraction; .02–.25 | Higher increases minimum projected gap. Width/depth and labels also contribute. Re-enter overview; no rebake. |
+| Same / Scroll Sensitivity (`scrollSensitivity`) | 1; minimum .1 | Higher increases overview vertical drag/wheel movement. Independent of MapCamera zoom. No rebake. |
+| Same / Scroll Inertia (`scrollInertia`) | 7 per second; minimum 0 | Higher stops sooner; lower coasts longer; 0 disables coasting. No rebake. |
+| Building and floor references / Definition, Floors (`definition`, `floors`) | Saved asset and FloorPresentation array | Add configured floors to the array. Sorted by Level at runtime. Validate all bindings. |
+
+**Bootstrap → Application → Scene Flow → Transition timing (seconds)**:
+Fade Duration (`fadeDuration`) .2 and Approach Duration (`approachDuration`) .3 are seconds,
+minimum 0. Increasing slows fades/campus approach; decreasing shortens them. No rebake.
+The Persistent Bootstrap Canvas section contains required loading/error bindings, not speed.
+
+## Building and floor definitions
+
+**Assets/WayGuide/Data/Buildings/Prototype.asset** and **Library.asset** use
+**BuildingDefinition** (ordinary Inspector fields, no custom header): Stable Id (`stableId`),
+Display Name (`displayName`), Supported (`supported`), Scene Path (`scenePath`). IDs must be
+unique/nonempty. Supported enables entering a correctly configured scene; the full .unity
+path must also be included in Build Profiles. Names change displayed titles. No numeric
+increase/decrease applies. Save asset and validate scene references; no rebake for metadata.
+Campus SelectableBuilding bindings point to these assets. Adding a supported building needs
+saved geometry, colliders, labels, a configured BuildingView and navigation, not a code branch.
+
+**Building_Prototype → BuildingExploration → Ground floor / First floor / Second floor → Floor Presentation**:
+
+- Floor identity: Stable Id (`stableId`), Display Name (`displayName`), Level (`level`, integer).
+  Higher Level sorts higher in overview. Never reuse IDs. Metadata changes need no rebake.
+- Coordinate registration: Navigation Root (`navigationRoot`) references FixedNavigationSpace;
+  Presentation Root (`presentationRoot`) references Presentation; Model Root (`modelRoot`)
+  references Presentation/ReplaceableModel. Selection Colliders (`selectionColliders`) must
+  contain selectable saved colliders; Label Anchor (`labelAnchor`) is the overview label.
+  Preserve separate fixed and movable roots. Transform/model edits require corresponding
+  navigation geometry review and possibly rebake, not merely a label change.
+- Framing bounds: Calculate Model Bounds (`calculateModelBounds`) true computes cached renderer
+  bounds on initialization. When false, Framing Bounds (`framingBounds`) is the manual local
+  envelope. Larger bounds zoom farther out and reserve more overview space. No rebake for
+  framing-only changes. Test widest/deepest floors and portrait layout.
+
+## NavMesh and endpoint configuration
+
+At each floor's **FixedNavigationSpace → NavMesh Surface**, keep Collect Objects = Children,
+Use Geometry = Physics Colliders and Include Layers = Ignore Raycast for the authored invisible
+EditableNavigationGeometry. **Agent Type must be unique per floor** (WayGuide prototype-floor-0,
+-1, -2). This isolates queries even if floors overlap; snapping distance is not isolation.
+
+In Unity's **Window → AI → Navigation → Agents**, select the matching agent: radius .25 m,
+height 1.8 m, step height .2 m, max slope 40 degrees. Larger radius requires wider corridors;
+larger height requires more clearance; larger step/slope permits more climbs. Keep realistic
+positive dimensions. Surface Override Voxel Size is enabled at .05 m: smaller voxels improve
+resolution at a memory/bake cost. **Agent, collider, voxel and navigation-geometry changes require
+rebaking**. Use **WayGuide → Navigation → Rebake configured floors in open scene**, save scene,
+then **Validate open building**. The rebake tool preserves baked-asset GUIDs. Bakes reside at
+Assets/WayGuide/Data/Navigation/prototype-floor-N.asset. Do not rerun prototype authoring tools.
+
+At **Ground floor / First floor / Second floor → Floor Navigation → Query validation**:
+
+- Snapping Tolerance (`snappingTolerance`) .45 world metres, minimum .01: larger accepts points
+  farther from walkable polygons; smaller rejects borderline points. Does not cross agent filters.
+- Local Query Bounds (`localQueryBounds`) bounds in the fixed floor-local frame: enlarge only
+  for valid expanded geometry; smaller bounds reject more endpoints/corners.
+
+These validation fields need no rebake by themselves; revalidate entrances/approaches and
+recalculate routes. Restart Play Mode after authoring edits to avoid stale session results.
+
+## Rooms and connectors
+
+Room bindings live under each **Presentation**, e.g. **ClassroomBinding → Room Location**.
+Ordinary Inspector fields: Stable Id, Display Name, Category, Floor, Entrances, Selection
+Colliders, Label Anchor, Publicly Traversable, Highlight (serialized camelCase equivalents).
+Entrances is a Transform array; Entrance1/Entrance2 children identify physical door candidates
+in the presentation-local frame. Move them to real walkable door approaches. More valid
+entrances give the planner more candidates; they are not arbitrary path shortcuts. Moving
+an entrance on existing walkable geometry needs validation, not rebake; changing walls or
+walkable corridors requires matching navigation geometry and rebake. Publicly Traversable is
+metadata; toggling it alone does **not** make a room walkable. Highlight and colliders must
+reference saved scene objects. Labels do not constitute a searchable directory yet.
+
+**BuildingExploration → Staircase1 / Staircase2 / Elevator → Navigation Connector**:
+
+| Section / field | Units / meaning | Effect and follow-up |
+|---|---|---|
+| Identity and availability / Stable Id, Kind, Available | Unique string; Stairs/Elevator; bool | Available false removes this connector from routing. No rebake. Recalculate. |
+| Fixed approach points and physical costs / Stops (`stops`) | Each entry: Floor and Approach | Approach must be below that floor's FixedNavigationSpace and reachable. More stops serve more floors. Validate after editing. |
+| Same / Stair Connections (`stairConnections`) | From Stop / To Stop are zero-based indices; Walking Length >0 model metres | Larger Walking Length makes that physical stair link more expensive; smaller favors it. Explicit links are bidirectional. No rebake for cost alone. |
+
+Elevators join all configured stops using the absolute fixed-world vertical separation as cost;
+there is **no editable elevator wait-time/cost multiplier**. Do not move fixed roots merely to
+change preference. Approach changes on existing mesh need validation; changed walkable geometry
+needs rebaking. Stairs preference excludes elevators. Elevator preference uses elevator links
+without stairs first, then reports stairs fallback only if that graph cannot reach a destination.
+
+## Route appearance and markers
+
+**Building_Prototype → BuildingExploration → Route Display**:
+
+| Section / field | Current value / units | Effect and follow-up |
+|---|---|---|
+| Shared material and marker prefabs / Route Material (`routeMaterial`) | Assets/WayGuide/Art/Materials/Route.mat | Uses WayGuide/Route shader. Preserve shader compatibility. |
+| Same / Origin Marker Prefab, Destination Marker Prefab, Connector Marker Prefab | Assets/WayGuide/Prefabs/Navigation/*.prefab | Editable dynamic marker visuals; change mesh/scale/material in prefab. |
+| Route appearance / Width (`width`) | .28 model metres; minimum .01 | Higher is thicker; lower thinner. |
+| Same / Height Offset (`heightOffset`) | .16 model metres; minimum 0 | Higher lifts route/markers above floor; too low risks z-fighting. |
+| Same / Route Color (`routeColor`) | Blue | RGB chooses route color independently from theme; this cutout shader does not use alpha blending. |
+| Directional pattern / Pattern Length (`patternLength`) | 1.3 model metres; minimum .1 | Higher spaces dashes/arrows farther apart. |
+| Same / Animation Speed (`animationSpeed`) | .6 shader UV-distance units/second | Higher moves pattern faster; 0 stationary; negative reverses direction, so retain positive for destination direction. |
+
+No rebake. Restart/recalculate to refresh all geometry settings. Runtime Route style and Motion
+buttons call SetStyle and save local PlayerPrefs; style is Solid, Dashed or Arrows. Animation
+is shader-based. Marker colors come from prefab materials: Origin.mat green,
+Destination.mat orange, Connector.mat blue in Art/Materials. DestinationHighlight.mat colors
+the saved room highlight. Edit materials for color; edit prefabs for shape/scale.
+**Building Navigation → World selection → Marker Grab Pixels (`markerGrabPixels`)** defaults
+32 screen pixels (minimum 1): higher makes the pending arbitrary-origin marker easier to grab,
+lower makes grabbing more precise. Selection Layers (`selectionLayers`) restricts world hits
+to the authored selection layer. No rebake for these interaction/visual settings.
+
+## Safe editing sequence
+
+Change one related group, save, run from Bootstrap, inspect campus/overview/individual floor,
+then run relevant tests (Docs/Testing.md). For navigation edits rebake when required and run
+Validate open building. Review scene/asset diffs and preserve unrelated owner settings.
+Keep this guide and CodeGuide.md synchronized whenever systems or important fields change.

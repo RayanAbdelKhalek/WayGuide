@@ -5,6 +5,7 @@ namespace WayGuide.Navigation
 {
     public enum SelectionMode { None, Origin, Destination }
     public enum CalculationStatus { Idle, Calculating, Success, Failed }
+    /// <summary>An arbitrary walkable point or a known room whose exits are resolved during calculation.</summary>
     public sealed class NavigationEndpoint
     {
         public readonly FloorNavigation Floor;
@@ -13,6 +14,7 @@ namespace WayGuide.Navigation
         public NavigationEndpoint(FloorNavigation floor, Vector3 local, RoomLocation room = null) { Floor = floor; Local = local; Room = room; }
         public string Description => Room != null ? Room.DisplayName + " (room entrance)" : "Walkable position";
     }
+    /// <summary>Owns confirmed/pending endpoints and invalidation. Confirmation never implicitly calculates a route.</summary>
     public sealed class NavigationSession
     {
         public event Action Changed;

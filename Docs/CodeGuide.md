@@ -1,0 +1,220 @@
+# WayGuide Code Guide
+
+Current scope: M0–M2.1. Read this alongside ConfigurationGuide.md for exact Inspector settings.
+All paths below are relative to the repository. No M3 directory or search is implemented.
+
+## Architecture in plain language
+
+WayGuide has a persistent Bootstrap scene and one active content scene. Campus lets the user
+choose a building. A building shows the same floor models either individually or in an exploded
+3D overview. Camera controls move the camera, never the navigation data. Each floor has its own
+baked NavMesh; a small logical graph joins stair/elevator approaches. Dijkstra chooses the
+lowest complete cost across all valid exits, connectors and destination entrances. The result
+is data in floor-local coordinates, which renderers display under movable floor roots.
+
+```mermaid
+flowchart LR
+    Bootstrap[ApplicationBootstrap] --> Flow[SceneFlow in Bootstrap]
+    Flow --> Campus[CampusView]
+    Flow --> Building[BuildingView]
+    Pointer[PointerGestures] --> Campus
+    Pointer --> Building
+    Building --> Camera[MapCamera]
+    Pointer --> Navigation[BuildingNavigation]
+    Navigation --> Session[NavigationSession]
+    Navigation --> Planner[RoutePlanner]
+    Planner --> Queries[FloorNavigation + baked NavMeshes]
+    Planner --> Graph[Dijkstra]
+    Session --> Display[RouteDisplay]
+    Building --> Floors[FloorPresentation]
+    Display --> Floors
+```
+
+References are serialized fields or direct constructor arguments, not a global singleton or
+service locator. Runtime, Editor and test assemblies are separate. Unity APIs stay on the main
+thread; route calculations yield between batches of native queries.
+
+## Folder and script inventory
+
+All script paths in this table start at `Assets/WayGuide/Scripts/`.
+
+| File | Responsibility and important dependencies |
+| --- | --- |
+| Core/ApplicationBootstrap.cs | Startup frame target and additive Campus load; attaches the view to SceneFlow. |
+| Core/SceneFlow.cs | Persistent loading/fade/error Canvas, content transitions, source retention on failure, campus camera snapshot. |
+| Core/ExplorationView.cs | Shared explicit camera, gestures, listener and Canvas references; interaction/visibility gates. |
+| Campus/CampusView.cs | Building raycasts, pressed feedback, unsupported message and reset; uses SceneFlow. |
+| Campus/SelectableBuilding.cs | Physical building colliders, label and property-block tint/outline, referencing BuildingDefinition. |
+| Data/BuildingDefinition.cs | Stable building identity, supported flag and enabled scene path. |
+| Camera/PointerGestures.cs | Input System polling, UI gates, pointer ownership, touch IDs, tap/pan/pinch/twist and right-button events. |
+| Camera/GestureClassifier.cs | Pure travel/time/suppression rules deciding whether release can be a tap. |
+| Camera/MapCamera.cs | CameraState (focus/distance/yaw), ray-plane pan, anchored logarithmic zoom, horizontal orbit, smoothing/inertia/bounds. |
+| Buildings/BuildingView.cs | Floor order/selector, overview versus individual mode, permitted input routing and fixed overview camera. |
+| Buildings/FloorPresentation.cs | Stable identity; fixed navigation, movable presentation and replaceable model references; cached framing bounds. |
+| Buildings/OverviewLayout.cs | Projects conservative corners and separates floors at both scroll endpoints. |
+| Navigation/FloorNavigation.cs | Floor-filtered sampling and complete native paths; fixed/visual coordinate conversion. |
+| Navigation/NavigationConnector.cs | ConnectorKind, ConnectorStop, StairConnection and NavigationConnector configuration/validation. |
+| Navigation/RoomLocation.cs | Physical stable-ID binding to floor, entrances, selection colliders, temporary name/category and highlight. |
+| Navigation/RouteGraph.cs | RouteNode, RouteEdge, NavigationRoute data and Dijkstra solver; no renderer ownership. |
+| Navigation/RoutePlanner.cs | Configuration validation/signature, fixed graph cache, dynamic endpoint candidates and preference/fallback searches. |
+| Navigation/NavigationSession.cs | NavigationEndpoint, selection/calculation enums and session state; revision-based invalidation. |
+| Navigation/BuildingNavigation.cs | Saved button bindings, world/marker selection, calculation coroutine and prioritized status messages. |
+| Navigation/RouteDisplay.cs | Reused lines and three marker types; local-space placement and persisted style/motion preferences. |
+| UI/SafeArea.cs | Updates Canvas anchors only when screen/safe area changes. |
+| UI/BillboardLabel.cs | Faces a label toward the assigned camera, including after orbiting. |
+| UI/FloorSelectorEntry.cs | Binds a dynamic prefab button to a floor action and selected color. |
+| Editor/FoundationPackages.cs | Historical batch-only approved package installer; do not rerun or add packages for refinements. |
+| Editor/FoundationSetup.cs | One-time M0 scenes/settings authoring, refuses overwrite. |
+| Editor/ExplorationSetup.cs | One-time M1 scene/UI/prefab authoring, TMP import and explicit reference/presentation passes. |
+| Editor/NavigationSetup.cs | One-time M2 prototype authoring, plus reusable rebake and open-building validation menus. |
+| Editor/CameraSetup.cs | One-time M2.1 camera serialization migration preserving existing pan values and references. |
+
+`Scenes/`, `Data/Buildings/`, `Data/Navigation/`, `Prefabs/UI/`, `Prefabs/Navigation/` and
+`Art/Materials/` contain the saved assets. `Art/Materials/Route.shader` implements route patterns.
+Runtime never reconstructs static Canvas/model hierarchies. Dynamic floor buttons and markers
+instantiate saved prefabs; calculated lines are dynamic geometry.
+
+Tests under `Assets/WayGuide/Tests/`: FoundationConfigurationTests and BootstrapLifecycleTests
+cover M0; ExplorationMathTests and ExplorationLifecycleTests cover M1; NavigationLogicTests and
+NavigationIntegrationTests cover M2; CameraRefinementTests covers M2.1. All earlier tests are retained.
+
+## Execution flows
+
+### Startup and content transitions
+
+ApplicationBootstrap.Start applies the FPS target, loads Campus additively and attaches its
+ExplorationView to SceneFlow. Bootstrap remains loaded with the sole EventSystem and loading UI.
+CampusView selects a BuildingDefinition. SceneFlow.Enter validates its scene, captures the campus
+CameraState and blocks input. Transition approaches the building, fades in, hides the source,
+loads the destination additively and checks for a usable ExplorationView. Only then does it
+unload the source. Failure restores the retained source and camera. ReturnToCampus reloads
+Campus and restores its snapshot. Unloading the building clears its navigation session.
+
+### Input and camera
+
+PointerGestures.Update reads touches by stable touch ID before falling back to mouse input.
+A gesture starting over UI stays blocked. GestureClassifier measures travel relative to the
+smaller screen dimension and unscaled duration. Drag, pinch, pointer changes and cancellation
+suppress taps. A release/cancel notification ends marker ownership; M1's Released notification
+also clears pressed visual feedback during ordinary drags.
+
+Right-button gestures are a separate ownership path: they emit only horizontal rotation,
+never primary Pressed/Tapped/Dragged. Mixed left/right input is blocked until release. Touch
+pairs use a logarithmic span ratio for pinch and SignedAngle for the shortest angular delta.
+IDs are sorted; changed IDs/counts rebase instead of emitting a jump. Twist accumulates until
+Twist Threshold is crossed, then consumes the dead zone. Too-small spans rebase as well.
+Cancel/focus loss/mode changes require every held pointer to release before input resumes.
+
+CampusView subscribes to pan, pinch and wheel only. BuildingView subscribes to rotation but
+MapCamera permits it only in individual mode. Overview disables movement/rotation and retains
+its own fixed orientation and scroll calculation. SetInteraction also gates MapCamera itself,
+so loading/reset locks block direct camera commands, not only input polling.
+
+MapCamera converts screen rays to its horizontal focus plane for panning. This automatically
+accounts for yaw. Zoom changes distance exponentially and translates focus by the before/after
+ray-plane difference to keep the cursor/midpoint anchored, subject to boundaries. Wheel and
+pinch use separate sensitivities: normalized wheel units must not be divided by 120 again.
+Only explicit native Windows scroll mode receives that conversion. No zoom delta-time factor.
+
+CameraState includes yaw. Apply uses rotation (inclination, yaw, zero roll), then positions the
+camera at focus minus forward times distance. Orbit changes yaw only, preserving focus/distance.
+Pan and yaw smoothing use exponential response independent of frame rate. Pan inertia decays
+analytically; there is no rotational inertia. World X/Z focus limits remain fixed under rotation.
+M1 never retained per-floor camera states, so selecting a floor still frames it at Default Yaw.
+Campus capture/restore and reset/approach animation now carry yaw too. Overview remains yaw zero.
+
+### Floor presentation
+
+BuildingView sorts floors by Level, creates selector entries highest-first and initializes cached
+model bounds. OverviewLayout transforms all eight corners into camera coordinates, determines
+shared depth and adds camera-up offsets until adjacent projected envelopes meet Floor Gap at
+both scroll extremes. Because projected Y is affine in scroll, the endpoint checks cover the
+intermediate range. Overview scrolls the camera, not a thumbnail UI. Individual mode restores
+that floor's presentation position and hides the others. Fixed navigation roots never move.
+
+### Endpoint selection and complete route calculation
+
+BuildingNavigation starts explicit origin/destination selection. Room raycasts resolve physical
+bindings; arbitrary origins convert a selected visual hit to floor-local coordinates and sample
+only that floor's mesh. Marker dragging owns the gesture and uses the presentation plane,
+preventing simultaneous camera pan. Confirm copies Pending into a confirmed endpoint. Navigate
+is a separate action. Any endpoint/preference edit invalidates the previous route immediately.
+
+RoutePlanner validates floor/connector identity and approaches. Each floor has a unique agent
+type and all global NavMesh calls use its filter. Ordinary rooms have entrances rather than
+walkable interiors. A valid horizontal edge must have PathComplete status, matching endpoints
+and filtered corners in local bounds; length is the sum of native world-space corner distances.
+
+The fixed graph contains connector stops, native same-floor paths and explicit vertical links.
+Stairs cost configured walking length; elevator cost is fixed-world Y distance only. A signature
+invalidates cached edges when relevant fixed configuration changes. Visual transforms are not
+part of that signature. Dynamic exits/entrances are added to a copied graph only on Navigate.
+
+Dijkstra starts every valid origin exit at zero. FindNearestUnvisited settles the nearest known
+node; edge relaxation replaces a predecessor only for a strictly smaller cost. Stable index
+order resolves exact ties, including zero-cost edges without parent cycles. The first settled
+destination entrance wins globally. Reconstruct walks predecessor edges backward and reverses
+them. This evaluates whole routes, not the closest stair. Intermediate floors are permitted.
+Elevator preference first excludes stairs, then retries all connectors with a visible fallback
+flag if needed. The coroutine yields every eight native queries and never uses Unity on workers.
+
+### Session, routes and rendering
+
+NavigationSession owns pending/confirmed endpoints, preference, status/error and Route. Its
+Revision increases when an edit invalidates work. BuildingNavigation ignores a result with an
+obsolete revision; a failed calculation cannot leave the old line visible. View/camera changes
+do not call the planner. Building unload clears the session and destroys its scene-owned visuals.
+
+RouteDisplay resolves each edge's floor from its source node and renders floor-local corners
+under Presentation. TransformZ aligns the ribbon with the floor; inverse rotation preserves the
+stored point frame. Logical vertical edges get connector markers, not lines across empty gaps.
+Markers distinguish origin/destination and the selected room's saved highlight is toggled.
+Route.shader clips tiled UVs into solid/dash/arrow patterns; shader time moves the pattern without
+per-dash objects or Update allocations. Appearance persists in namespaced PlayerPrefs keys.
+
+## Maintainability review and tradeoffs
+
+Reviewed all project-owned runtime, Editor and test scripts, excluding package/generated code.
+Feature folders, namespaces and assembly separation are appropriate; no architecture replacement
+was justified. Concrete problems were dense gesture ownership logic, hidden wheel units, combined
+mouse/touch settings, compressed Dijkstra traversal and missing Inspector/class explanations.
+M2.1 splits pointer reading/right-button processing/primary gesture processing, names Dijkstra's
+frontier/reconstruction steps, separates navigation status formatting, groups Inspector fields
+and documents coordinate/cache/lifecycle restrictions. Existing APIs and GUIDs remain stable;
+FormerlySerializedAs migrates renamed camera fields.
+
+Historical Editor authoring scripts are large and repeat small construction/serialization helpers.
+They are explicit one-time tools; extracting a generic framework would add coupling without
+helping runtime maintenance. They remain documented, with the old camera field references updated.
+Some compact low-risk helper methods remain; future changes should improve the touched logic
+rather than mechanically reformat the whole repository. No unused service/interface layer was added.
+Stored RoomLocation label anchors and public-space flags are intentional authoring/future-directory
+bindings, not reason to delete serialized data. Runtime searches occur at scene attachment, not
+in ordinary camera movement. Model scale, query bounds and navigation roots remain content-author
+responsibilities. The native corner paths are deliberately unsmoothed for correctness.
+
+## Common modifications and investigation map
+
+- Adjust camera feel: Main Camera > Map Camera, then ConfigurationGuide. Start with device-specific
+  sensitivities. Do not edit PointerGestures wheel-unit conversion to change user preference.
+- Change a gesture: PointerGestures emits device semantics; CampusView/BuildingView restrict mode;
+  MapCamera applies math. Add input-transition tests before changing ownership rules.
+- Fix a selection problem: UI gate -> screen ray -> collider array -> floor-local conversion ->
+  FloorNavigation.TrySample. Do not increase snap radius to hide wrong floor registration.
+- Add a floor/building/room: follow IntegrationGuide; extend serialized arrays and assign unique
+  IDs/agent type/bake. No hardcoded runtime floor count is needed.
+- Investigate a bad route: validate baked paths, connector costs and entrances before Dijkstra.
+  RoutePlanner.PathQueries helps distinguish calculation from presentation-only changes.
+- Change route appearance: RouteDisplay fields/material and Route.shader; do not change graph costs.
+- Add future directory metadata: keep RoomLocation stable IDs as physical bindings; M3 needs approval.
+- Change transitions: SceneFlow retains ownership; don't introduce DontDestroyOnLoad duplicates.
+
+## Presentation rehearsal
+
+Explain the project in this order: (1) Bootstrap survives scene changes, (2) input is translated
+into mode-appropriate camera/selection actions, (3) the same visual floors can move independently
+of fixed navigation, (4) NavMeshes supply real corridor costs while logical connectors join
+floors, (5) Dijkstra chooses the cheapest complete route, and (6) floor-local renderers display it.
+Demonstrate confirmed endpoints and explicit Navigate, rotate to see behind a wall, switch to
+overview without recalculation, then return to campus to clear the session. Explain that elevator
+preference is a routing choice, not accessibility certification or live positioning.

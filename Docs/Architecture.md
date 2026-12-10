@@ -231,3 +231,18 @@ and installed AI Navigation 2.0.17 NavMeshSurface documentation. Exact behavior 
 Unity 6000.6.12f1 by overlapping the fixed roots, removing one mesh and proving its queries
 cannot resolve to the other floor. Earlier planned-M2 sections are historical and superseded
 by this implemented section.
+
+## M2.1 camera refinement (2026-12-10)
+
+MapCamera retains the focus/distance design and adds yaw to CameraState. Rotation is camera-only,
+keeps pitch and distance fixed, and is gated by BuildingView individual-floor mode plus interaction
+locks. Campus and overview never enable it. Overview still uses fixed yaw zero and its original
+projected-bounds layout/scroll calculation. Floor selection frames the configured default yaw;
+there was no per-floor state cache to extend. Campus transition snapshots include yaw.
+
+PointerGestures separates wheel, pinch, right-drag and twist events. Stable touch IDs, count-change
+rebasing, a consumed twist dead zone and release-after-cancel prevent gesture jumps or selection
+conflicts. MapCamera uses separate mouse/touch pan, zoom and rotation fields. Existing serialized
+pan/zoom/smoothing names migrate with FormerlySerializedAs; saved scene references are preserved.
+Wheel normalization now respects Input System's actual units. No package or navigation architecture
+changes. See CodeGuide.md for execution flows and ConfigurationGuide.md for exact Inspector paths.

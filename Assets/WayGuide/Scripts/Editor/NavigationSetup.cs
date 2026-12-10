@@ -15,6 +15,7 @@ using Object = UnityEngine.Object;
 
 namespace WayGuide.Editor
 {
+    /// <summary>One-time saved prototype authoring plus focused rebake/validation menus; never a runtime geometry generator.</summary>
     public static class NavigationSetup
     {
         private const string Root = "Assets/WayGuide/";
@@ -122,6 +123,7 @@ namespace WayGuide.Editor
         [MenuItem("WayGuide/Navigation/Rebake configured floors in open scene")]
         public static void Rebake()
         {
+            // Update the existing asset's contents rather than replacing its GUID and breaking scene references.
             foreach (var floor in Object.FindObjectsByType<FloorNavigation>())
             {
                 var old = floor.Surface.navMeshData; string path = AssetDatabase.GetAssetPath(old);
