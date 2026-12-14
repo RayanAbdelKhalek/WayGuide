@@ -192,3 +192,15 @@ It checks both directions of the directory mapping, floor IDs, valid category re
 selection bindings and sampled approaches, followed by existing navigation checks. A failed
 campus confirmation restores the previous map. Fix the data before retrying. Do not rerun
 historical prototype generation. Searchable false still requires a selectable physical room.
+
+## M4 · Real-building preparation
+
+Start with [BuildingManagerGuide.md](BuildingManagerGuide.md), especially Four-floor Eğitim Sarayı
+rehearsal. Use the existing supported definition for the final building or a separate practice
+copy with its own directory and IDs. Import individual FBXs in metres. Align Presentation
+and FixedNavigationSpace independently, add explicit child bake colliders, assign one agent
+per level, bake and validate each. Register physical selections and all entrance alternatives.
+Connect actual stair stops, measure walking lengths and remove prototype-only elevator registration
+from the working copy. Verify same-floor and ground-to-third routes through Bootstrap. M4 supplies
+authoring tools only. No real building geometry, elevations, measured costs or university directory
+data are included.

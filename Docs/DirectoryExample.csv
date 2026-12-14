@@ -1,0 +1,3 @@
+buildingId,poiId,floorId,code,displayName,english,turkish,categoryId,aliases,professors,description,searchable,publiclyTraversable
+egitim-sarayi,NEW,prototype-floor-0,DEMO-A,"Demo, classroom",Demo classroom,Örnek derslik,classroom,seminar|örnek,demo-guest-a~Gül Şen~Dr.~G Şen|Gul;demo-guest-b~Özgür Ak~Prof.~,"Fictional ""training"" record",true,false
+egitim-sarayi,NEW,prototype-floor-1,DEMO-B,Demo office,Demo office,Örnek ofis,office,practice,demo-guest-a~Gül Şen~Dr.~G Şen|Gul,Fictional assignment,false,false

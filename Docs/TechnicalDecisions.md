@@ -147,3 +147,15 @@ Show all associated staff for context. Reuse existing loading recovery by keepin
 the transition coroutine. Inspection is reversible until confirmation. Existing map-only
 selection remains available for the hidden second-floor restroom. Color and icon metadata are
 editable for future styling. No new packages, registry, server, CSV or manager window.
+
+## M4 · 2026-12-15
+
+Use IMGUI and a small set of Editor files sharing the existing assemblies. Keep the approved
+scene shell and strip only new copies after confirmation. Use random prefixed GUIDs for new
+identities. Keep inline professors with explicit person IDs rather than migrating runtime assets
+to a personnel database. The known fictional M3 assignments were identified explicitly.
+CSV uses quoted UTF-8 fields and percent-escaped nested separators. Imported rooms stay pending.
+Bake to a new asset so a shared old asset is never overwritten. Leave global agent creation to
+Unity's Navigation window. Signed agent IDs may be negative. Use live filtered probes for
+walkability. The manager archives removed physical hierarchies and retains detached references'
+objects. Validation only inspects loaded physical scenes to preserve unsaved owner work.

@@ -394,3 +394,8 @@ the original blanket Addressables prohibition; M2.1 adds no packages.
 
 [Milestone3Brief.md](Milestone3Brief.md) records approval of M2.1 and the offline building
 directory, bilingual search and confirmed endpoint workflows. M4 remains outside scope.
+
+## Approved M4 scope
+
+[Milestone4Brief.md](Milestone4Brief.md) authorizes the Editor Building Manager, placement,
+validation, CSV and four-floor rehearsal. M5 and real-building integration await approval.

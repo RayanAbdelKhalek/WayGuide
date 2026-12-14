@@ -1,6 +1,6 @@
 # WayGuide Code Guide
 
-Current scope: M0–M3. Read this alongside ConfigurationGuide.md for exact Inspector settings.
+Current scope: M0–M4. Read this alongside ConfigurationGuide.md for exact Inspector settings.
 All paths below are relative to the repository. See the M3 section for offline search.
 
 ## Architecture in plain language
@@ -282,3 +282,41 @@ Tests live in Assets/WayGuide/Tests/EditMode/DirectoryTests.cs and
 Tests/PlayMode/DirectoryIntegrationTests.cs. Investigate empty results by checking Searchable,
 category, aliases and scope first. For a failed confirmation run Validate open building and
 compare the two stable IDs, floor, selection colliders and entrances.
+
+## M4 · Unity authoring
+
+All manager files live in Assets/WayGuide/Scripts/Editor, compiled only into WayGuide.Editor.
+The player receives the saved assets and scene data. Its only M4 responsibilities are retaining
+person IDs and respecting the pending flag in search, map room selection and label display.
+
+| File | Role |
+|---|---|
+| BuildingManager.cs | Tools menu, context refresh, building registration UI, scene shell, floor binding, explicit bakes |
+| ManagerRooms.cs | Rooms, colliders, entrances, connector stops and measured links |
+| ManagerScene.cs | Scoped Scene View callbacks, placement, cancellation and overlay drawing |
+| ManagerMetadata.cs | Categories, ID-based staff synchronization, import preview, validation UI and identity repair |
+| BuildingAuthoring.cs | Shared typed scene edits, creation Undo, serialized arrays, floor caption synchronization |
+| BuildingChecks.cs | Read-only checks with target objects and severity, filtered sampling and network connectivity |
+| DirectoryCsv.cs | CSV state machine, nested fields, preview, stale data checks and grouped Undo |
+
+The four window files are partial declarations of one EditorWindow, sharing a selection without
+static global state. Opening it reads existing definitions. Expensive validation runs on request.
+Scene View placement listens only while the window is enabled. During a placement the tool
+raycasts directly against colliders from the selected visual subtree. A world-space hit becomes
+a local point via Presentation.InverseTransformPoint. An entrance is converted into the room
+parent frame. A connector stop uses the same floor-local coordinates below the fixed root.
+This is why matching axes and scale matter. Ordinary drawing uses Handles and makes no scene objects.
+
+CSV parsing tracks quoted and closed fields, keeping delimiters and newlines inside quotes.
+Doubled quotes decode to one. Preview maps IDs, checks duplicates and resolves categories and
+floors before any writes. Apply checks the current snapshot again, records the directory and
+uses a single Undo group for paired scene operations. Failures revert that group. A generated
+ID is stored once on both halves. Imported rooms start at local zero with awaitingPlacement.
+The requested searchable flag survives. Activation requires an explicit confirmation after
+physical checks. Omission does not delete records.
+
+Validation reuses FloorNavigation.TrySample and NavigationConnector.Validate. A set of reachable
+floors expands through validated connector stop groups until no new level is needed. This tests
+logical reachability. Dijkstra and actual same-floor paths remain the final route test. Four
+temporary isolated surfaces and three stair links exercise that distinction in ManagerTests.
+No global agent type is created by the tests. See BuildingManagerGuide.md for the full workflow.

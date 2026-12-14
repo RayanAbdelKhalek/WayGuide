@@ -431,3 +431,48 @@ Windows Editor run (84.50 ms earlier). This includes sorting but excludes UI and
 Unity-rendered 720×1280 captures under ignored Logs/M3/Captures are campus.png, filter.png,
 empty.png, professor.png, confirmation.png, retained.png, origin.png, route.png and building.png.
 These use a render texture and programmatic UI interaction. No APK or device timing was tested.
+
+## M4 · 2026-12-15
+
+Unity 6000.6.12f1 Windows batch verification used the same project and executable as M3.
+Final EditMode result in Logs/M4/edit4.xml is 59 passed, zero failed or skipped.
+Final PlayMode result in Logs/M4/play.xml is 29 passed, zero failed or skipped.
+All 76 prior tests remain intact. The 12 new EditMode cases in ManagerTests cover registration,
+unsupported buildings, four isolated temporary bakes, three stair links without an elevator,
+duplicate agents, invalid cost, missing stop, disconnected levels, pairing, multiple entrances
+and colliders, identity and model replacement, caption synchronization, malformed CSV, quoting,
+Unicode, multiline, preview, update, round trip, pending activation gate, omitted rows, grouped
+Undo/Redo and five atomic rejection cases. The temporary root and transient bakes are discarded.
+Tests use the four installed agent types and never create global settings.
+
+A read-only batch probe in Logs/M4/probe.log checked the actual saved prototype. Three floors,
+15 entries, three connectors, no errors or warnings. Export and preview produced zero changes.
+Docs/DirectoryExample.csv preview produced two creates. The scene dirty flag stayed false.
+No saved scene or bake changed. Test evidence remains in ignored local logs.
+
+The initial compiler pass exposed a missing namespace and unavailable NavMeshData property.
+The first two EditMode attempts each passed 47/58 because temporary scene creation conflicted
+with the untitled runner scene, then a Play Mode-only API. A disposable fixture below the
+runner scene fixed setup. The next run passed 57/58 and exposed a null initial registration
+array. After correction and adding paired-import Undo/Redo coverage, 59/59 passed. Final runs
+had no C# compiler warnings/errors. Environment diagnostics included licensing signature,
+handshake/update and D3D12 info queue messages. Both final test processes exited successfully.
+No interactive Editor screenshots or Android measurements were produced in batch mode.
+
+### Hands-on acceptance sequence
+
+Work on a disposable project copy with separate directory and scene assets. Open Tools →
+WayGuide → Building Manager, select Prototype and inspect the three floors and 15 rooms.
+Open Campus additively to check registration. Confirm that viewing tabs and validating do
+not dirty content. In Rooms choose Ground floor, a category and a fictional name. Start
+Create POI, cancel once with Escape, then place on a visual collider. Inspect the paired ID,
+move the binding, fit a box, assign a second selection shape and add a walkable entrance.
+Check red/green overlay feedback and floor scope. Validate, activate and save the working
+copy. Run Bootstrap alone, search by name, confirm, choose a start and Navigate. Exit Play Mode.
+
+Export CSV. Change the temporary display name while keeping IDs. Preview one update, apply,
+check entrances and colliders, then Undo and Redo. Try a duplicate ID and verify Apply stays
+disabled. Preview the fictional example. Validate placeholder warnings before activation.
+Inspect stair stops and profile settings. Exercise deletion confirmation and restore with Undo.
+Discard the practice copy when finished. Do not retain training entries in the approved prototype.
+Follow BuildingManagerGuide.md for the separate four-floor model rehearsal.

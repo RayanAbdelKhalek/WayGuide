@@ -235,3 +235,20 @@ session. Updated validation, guides, decisions, roadmap and verification evidenc
 Unity 6000.6.12f1 passed 47 EditMode and 29 PlayMode tests after correcting anchor visibility
 and the result-list fixture. See Testing.md for diagnostics, timing, nine captures and physical
 checks still pending. No new dependencies, device claims or M4 implementation.
+
+## 2026-12-15 · M4 Building Manager
+
+Started from approved 5d2961e. Added a seven-tab Editor-only manager, scoped placement and
+overlays, serialized authoring, visual model assignment, deliberate floor bakes, read-only
+validation, category and staff workflows, and previewed UTF-8 CSV with pending placeholders.
+Existing fictional assignments received three explicit person-ID values for two people.
+All existing room IDs, scenes, packages, bakes and agent settings are preserved. Pre-existing
+Android compression, EditorBuildSettings Addressables registration and Addressables folder
+remain outside M4. Added BuildingManagerGuide.md and DirectoryExample.csv and updated both
+living guides and related documentation.
+
+Final Unity verification passed 59 EditMode and 29 PlayMode tests. A transient four-floor
+fixture used four actual isolated NavMeshes and routed over three stair links without an
+elevator. Saved prototype validation and CSV round trip passed without dirtying the scene.
+Testing.md records earlier failures, recovered environment diagnostics, manual checks and
+the limits of batch verification. No real geometry integration, M5 work or release builds.

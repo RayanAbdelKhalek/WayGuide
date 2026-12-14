@@ -64,7 +64,7 @@ namespace WayGuide.Data
                 if (error != null) throw new ArgumentException(error);
                 foreach (var room in building.directory.entries)
                 {
-                    if (!room.searchable) continue;
+                    if (!room.searchable || room.awaitingPlacement) continue;
                     var row = new Row { Building = building, Room = room };
                     Add(row, false, false, true, 0, room.code);
                     Add(row, false, false, false, 1, room.displayName, room.english, room.turkish);

@@ -60,7 +60,7 @@ This is a strict requirement:
 
 ## Repository workflow
 
-- Current approved scope is M3 only. M2.1 commit e22f6163027a71becf5c5e73f92ac9d65b2950c1 was manually verified and approved. Obtain explicit owner approval before M4 or any subsequent milestone.
+- Current approved scope is M4 only. Approved M3 baseline is 5d2961eeec7790414ecbd9eef90c5b724e364ab8. Obtain explicit owner approval before M5 or any subsequent milestone.
 - Read Docs/Requirements.md, Docs/Architecture.md, Docs/TechnicalDecisions.md and Docs/DevelopmentLog.md before work.
 - Inspect Git status and existing assets first. Preserve unrelated work and metadata. Never change Unity versions without approval.
 - Use Unity 6000.6.12f1, URP, C#, Android-first portrait and Windows development; all application features must work offline.
@@ -72,7 +72,7 @@ This is a strict requirement:
 - Keep navigation coordinates independent from presentation transforms and enforce per-floor NavMesh query isolation in all navigation work.
 - Compile using the installed Editor, run relevant EditMode/PlayMode tests, inspect logs and serialized references, then review the diff. Static inspection is not compilation.
 - Report actual test counts and failures. Do not call a milestone complete if critical verification is unavailable.
-- Commit only relevant verified milestone work, then push to configured main (owner authorization in Docs/Milestone3Brief.md continues automatic commit/push). Never force-push, rewrite published history, change remotes/authentication, or commit credentials/generated files. Preserve the owner Android compression change outside milestone commits.
+- Commit only relevant verified milestone work, then push to configured main (owner authorization in Docs/Milestone4Brief.md continues automatic commit/push). Never force-push, rewrite published history, change remotes/authentication, or commit credentials/generated files. Preserve the owner Android compression change outside milestone commits.
 - Update the development log and testing evidence at each milestone. Stop at the assigned milestone boundary.
 
 

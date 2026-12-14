@@ -52,6 +52,6 @@ Target a functional prototype by December 10, feature freeze by December 12 and 
 Treat these dates as development targets, not permission to skip verification or architectural requirements.
 
 
-Current authorization: M3 only. M2.1 commit e22f616 was manually verified and approved by the owner.
+Current authorization: M4 only. The approved M3 baseline is 5d2961e.
 M1 implements campus/building exploration, not navigation or a complete POI directory.
-M2.1 refines camera rotation, wheel zoom, code readability and documentation. M3 implements offline directory search. Stop after M3 pending explicit M4 approval. Successfully verified milestone commits are now authorized to push to configured main without force or history rewrites.
+M2.1 refines camera rotation, wheel zoom, code readability and documentation. M3 implements offline directory search. M4 adds the Building Manager and authoring tools. Stop after M4 pending explicit M5 approval. Successfully verified milestone commits are now authorized to push to configured main without force or history rewrites.

@@ -258,3 +258,12 @@ and previews results without editing navigation. SceneFlow carries confirmed IDs
 arguments, checks the loaded building and physical binding before releasing campus and starts
 origin selection. Existing floor selection, NavigationSession and explicit Navigate remain
 authoritative. See CodeGuide.md for detailed ranking and failure behavior.
+
+## M4 · Editor authoring boundary
+
+Tools → WayGuide → Building Manager edits the existing scene and ScriptableObject graph through
+the Editor-only assembly. No additional registry, player service or persistence layer is introduced.
+Professor.personId distinguishes assignments without merging names. Poi.awaitingPlacement suppresses
+incomplete search destinations, selection and labels until explicit activation. Floor Presentation
+remains the source of floor captions, copied into the directory for campus search. The manager
+preserves the separation of visual and fixed navigation roots. See BuildingManagerGuide.md.

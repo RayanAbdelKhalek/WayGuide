@@ -7,6 +7,7 @@ namespace WayGuide.Data
     [Serializable]
     public sealed class Professor
     {
+        public string personId;
         public string displayName, title;
         public string[] aliases;
     }
@@ -20,6 +21,7 @@ namespace WayGuide.Data
         public Professor[] professors;
         [TextArea] public string description;
         public bool searchable = true;
+        [HideInInspector] public bool awaitingPlacement;
     }
 
     /// <summary>Scene-independent metadata. Only the owning building and stable POI ID identify a destination.</summary>

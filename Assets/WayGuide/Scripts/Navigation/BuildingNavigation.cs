@@ -73,7 +73,7 @@ namespace WayGuide.Navigation
         public bool ConfirmSearch(string id, SelectionMode purpose)
         {
             var room = Resolve(id);
-            if (!room || room.Metadata?.searchable != true || purpose == SelectionMode.None) return false;
+            if (!room || room.Metadata?.searchable != true || room.Metadata.awaitingPlacement || purpose == SelectionMode.None) return false;
             view.SelectFloor(room.Floor.Floor);
             if (view.SelectedFloor != room.Floor.Floor) return false;
             Session.Begin(purpose);
@@ -130,6 +130,7 @@ namespace WayGuide.Navigation
         }
         public bool SelectRoom(RoomLocation room)
         {
+            if (room && room.Metadata?.awaitingPlacement == true) return false;
             if (view.IsOverview || room == null || room.Floor == null || room.Floor.Floor != view.SelectedFloor || Session.Mode == SelectionMode.None) return false;
             if (room.Entrances == null) { status.text = "This room has no valid entrance."; return false; }
             for (int i = 0; i < room.Entrances.Length; i++) if (room.Entrances[i] != null && room.Floor.TrySample(room.EntranceLocal(i), out var local))

@@ -15,7 +15,10 @@ namespace WayGuide.Navigation
             if (labelAnchor) labelAnchor.GetComponent<TMPro.TMP_Text>().text = DisplayName;
         }
         // Keep the anchor usable for geometry queries even while overview hides its text.
-        public void ShowLabel(bool visible) { if (labelAnchor) labelAnchor.GetComponent<TMPro.TMP_Text>().enabled = visible; }
+        public void ShowLabel(bool visible)
+        {
+            if (labelAnchor) labelAnchor.GetComponent<TMPro.TMP_Text>().enabled = visible && Metadata?.awaitingPlacement != true;
+        }
         [SerializeField] private FloorNavigation floor;
         [SerializeField] private Transform[] entrances;
         [SerializeField] private Collider[] selectionColliders;

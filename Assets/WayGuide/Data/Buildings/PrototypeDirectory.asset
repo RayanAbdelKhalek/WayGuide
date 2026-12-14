@@ -42,10 +42,12 @@ MonoBehaviour:
     - faculty
     professors:
     - displayName: "\xC7a\u011Fla \u015Eahin"
+      personId: demo-person-1
       title: Prof. Dr.
       aliases:
       - C Sahin
     - displayName: "\xD6zg\xFCr I\u015F\u0131k"
+      personId: demo-person-2
       title: "Do\xE7. Dr."
       aliases: []
     description: "Fictional teaching staff \xB7 Demo data"
@@ -124,6 +126,7 @@ MonoBehaviour:
     - faculty
     professors:
     - displayName: "\xC7a\u011Fla \u015Eahin"
+      personId: demo-person-1
       title: Prof. Dr.
       aliases:
       - C Sahin

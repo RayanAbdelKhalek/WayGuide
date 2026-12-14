@@ -1,6 +1,6 @@
 # Configuration Guide
 
-Current implementation: M0–M3, Unity 6000.6.12f1. Edit saved scenes outside Play Mode;
+Current implementation: M0–M4, Unity 6000.6.12f1. Edit saved scenes outside Play Mode;
 Play Mode changes normally disappear on exit. Paths below are relative to the project.
 No camera or appearance adjustment requires a NavMesh rebake. Save modified scenes/assets.
 
@@ -234,3 +234,19 @@ Selectable Building in Campus View → Buildings and use the same definition in 
 Reuse the saved search hierarchy and rebind Directory Panel → View to the local view.
 The directory has one owner. Category All includes buildings on campus. Cycling to a specific
 category shows only rooms. No list is shown for an empty query.
+
+## M4 · Tools → WayGuide → Building Manager
+
+Use [BuildingManagerGuide.md](BuildingManagerGuide.md) for all seven tabs and [DirectoryExample.csv](DirectoryExample.csv)
+for practice. The scene and asset paths in the M3 section remain current. Building → Create definition
+and Create associated directory use new asset paths. Campus binding uses CampusExploration → Campus View →
+Buildings. Floors controls Floor Presentation → Level, Model Root and fixed and visual roots.
+Sync floor captions and labels copies Display Name into cached Floor Name. Floors → Floor agent
+changes only the selected NavMesh Surface. Open Window → AI → Navigation → Agents for deliberate
+global clearance edits. New bakes go to Assets/WayGuide/Data/Navigation/FloorBake*.asset.
+Rooms & POIs → Floor-local position uses metres in the visual root frame. Activate after validation
+clears the pending flag. Connectors → Walking Length uses metres. Categories & Professors →
+Synchronize assigned rooms copies the first assignment by Person Id. Use Import / Export → Preview CSV
+before Apply preview. Validation → Validate all definitions and open scenes flags unavailable checks.
+All manager configuration lives in existing asset/component fields except transient window selection,
+filters and drawing controls. There is no separate runtime manager.
