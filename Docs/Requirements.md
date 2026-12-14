@@ -389,3 +389,8 @@ It adds individual-floor camera rotation, fixes wheel units, improves code/confi
 readability and establishes permanent CodeGuide/ConfigurationGuide maintenance. M3 remains
 unapproved. The offline Localization dependency exception in AGENTS.md continues to supersede
 the original blanket Addressables prohibition; M2.1 adds no packages.
+
+## Approved M3 scope
+
+[Milestone3Brief.md](Milestone3Brief.md) records approval of M2.1 and the offline building
+directory, bilingual search and confirmed endpoint workflows. M4 remains outside scope.

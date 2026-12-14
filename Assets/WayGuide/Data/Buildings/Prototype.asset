@@ -16,3 +16,9 @@ MonoBehaviour:
   displayName: "E\u011Fitim Saray\u0131"
   supported: 1
   scenePath: Assets/WayGuide/Scenes/Building_Prototype.unity
+  english: Education Palace
+  turkish: "E\u011Fitim Saray\u0131"
+  aliases:
+  - ES
+  - Education Building
+  directory: {fileID: 11400000, guid: d084c33ceb3b45048be68676a2f68365, type: 2}

@@ -63,7 +63,7 @@ choose Destination and Confirm, then press Navigate. Cross-floor routes support 
 elevator preference with explicit stairs fallback. Routes persist across floor/overview views
 and clear on endpoint changes or campus return. See Docs/IntegrationGuide.md for saved NavMesh,
 room and connector configuration, and Docs/Testing.md for 29 EditMode / 18 PlayMode results,
-manual checks and Honor X8a development APK instructions. M3 is not yet authorized.
+manual checks and Honor X8a development APK instructions. M3 adds offline directory search. See Docs/ConfigurationGuide.md for authoring.
 
 
 M2.1 adds individual-floor horizontal orbit: right-button drag on desktop, two-finger twist on

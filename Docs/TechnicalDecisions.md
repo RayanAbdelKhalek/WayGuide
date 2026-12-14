@@ -136,3 +136,14 @@ installed project manifests, and Unity registry package metadata checked on 2026
   fields and copy the old shared pan value to the new touch field once through an Editor migration.
 - Maintain CodeGuide.md and ConfigurationGuide.md each milestone; AGENTS.md makes readability,
   practical configuration and presentation readiness permanent requirements. No M3 work authorized.
+
+## M3 decisions · 2026-12-15
+
+Keep inline professor assignments and a campus-readable floor caption on each POI. Authors
+must synchronize repeated names and captions. Reuse category assets and a cycling filter,
+with All as default and building rows excluded under specific categories. Cache one row per
+destination. Use bounded one-edit matching from five characters and no numerical fuzzy guesses.
+Show all associated staff for context. Reuse existing loading recovery by keeping IDs local to
+the transition coroutine. Inspection is reversible until confirmation. Existing map-only
+selection remains available for the hidden second-floor restroom. Color and icon metadata are
+editable for future styling. No new packages, registry, server, CSV or manager window.

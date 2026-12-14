@@ -246,3 +246,15 @@ conflicts. MapCamera uses separate mouse/touch pan, zoom and rotation fields. Ex
 pan/zoom/smoothing names migrate with FormerlySerializedAs; saved scene references are preserved.
 Wheel normalization now respects Input System's actual units. No package or navigation architecture
 changes. See CodeGuide.md for execution flows and ConfigurationGuide.md for exact Inspector paths.
+
+## M3 directory and search
+
+The existing campus registrations point to BuildingDefinition assets. Each supported definition
+owns a BuildingDirectory reference. Scene-independent Poi entries contain category, professor,
+code and bilingual text. The 15 RoomLocation bindings retain physical data and resolve directory
+names and categories at startup. Building ID and POI ID together identify a destination.
+DirectoryPanel uses the same cached DestinationSearch in both scenes. It suspends camera input
+and previews results without editing navigation. SceneFlow carries confirmed IDs in coroutine
+arguments, checks the loaded building and physical binding before releasing campus and starts
+origin selection. Existing floor selection, NavigationSession and explicit Navigate remain
+authoritative. See CodeGuide.md for detailed ranking and failure behavior.

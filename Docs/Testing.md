@@ -396,3 +396,38 @@ Reproduce with the project closed (replace the result/log basename for each suit
 
 Wait for each Editor process to exit before starting the next. Test runner controls exit; do not
 add -quit. Review XML totals/failures and logs; a launched process alone is not verification.
+
+## M3 offline directory · 2026-12-15
+
+Unity 6000.6.12f1 Windows batch runs with graphics, -runTests -testPlatform EditMode or
+PlayMode, using the same project and executable as M2.1. Final Logs/M3/edit2.xml records
+47/47 and Logs/M3/play2.xml records 29/29. Zero skipped or failed. All original 55 tests
+remain. DirectoryTests adds 18 cases and DirectoryIntegrationTests adds 3 workflows.
+Compilation reported no C# errors or warnings. Licensing handshake/update and D3D12 info
+queue diagnostics appeared at startup. Both suites exited 0. First EditMode run passed 46,
+then the six-tier ranking comparison was added. First PlayMode run passed 27/29. Hiding
+the entire label anchor broke an existing geometry test, so only text is now disabled.
+The new fixture counted the floor selector and was corrected to address Directory/Results.
+Cached Find took 54.50 ms for 500 alternating D101 and labortaory queries in the final
+Windows Editor run (84.50 ms earlier). This includes sorting but excludes UI and indexing.
+
+### Reproduce manually from Bootstrap
+
+1. Open Search. Empty or spaces show no rows. D1 gives four rooms. Cycle Category to
+   Classroom for D101 only. Try unknownxyz for no matches. Clear and close. Check scrolling
+   and tapping never pan, zoom, rotate or select the underlying map.
+2. Kütüphane gives Library and its unavailable feedback. Education Palace enters the supported
+   building without a room. Return and search Prof. Cagla Sahin for D102 and D202. Inspect
+   D102 and close to cancel. Repeat and confirm. Check the ground office highlight and start prompt.
+3. Search D301 as starting room. Check the second floor and no route until Navigate. Calculate,
+   then preview Laboratory 14 and cancel. Confirm D204 instead and verify the start remains,
+   the old route disappears and Navigate is required again. Test manual corridor placement,
+   room taps, overview labels, rotation and campus return. Re-enter without stale endpoints.
+4. D-101 and D1O1 suggest D101. D109 should not suggest an adjacent room. Try calssroom,
+   Derslik, Özgür Işık and wc. The second-floor restroom is selectable only on the map.
+   Staff names, codes and assignments are fictional. Test offline on portrait phone and tablet,
+   check keyboard dismissal, safe areas and scrolling. Physical Android testing remains pending.
+
+Unity-rendered 720×1280 captures under ignored Logs/M3/Captures are campus.png, filter.png,
+empty.png, professor.png, confirmation.png, retained.png, origin.png, route.png and building.png.
+These use a render texture and programmatic UI interaction. No APK or device timing was tested.

@@ -220,3 +220,18 @@ its target without weakening selection gates. Focus/mode cancellation and smooth
 Startup licensing diagnostics recovered; no C# warning/error. See Testing.md for log paths,
 iterations and manual desktop/Android instructions. Physical device feel and APK builds remain
 unverified. Commit/push authorized by the owner; Git history records the final milestone hash.
+
+## 2026-12-15 · M3 directory and search
+
+Started from approved e22f616 on main. Preserved the Android compression edit. Migrated 15
+physical IDs to PrototypeDirectory with five reusable categories and fictional bilingual examples.
+Retained every previous scene object ID, selection collider and entrance array. The first
+authoring attempt lost an unloaded Library reference, then the corrected migration saved
+the assets and both editable Canvases. Added a reusable result prefab, cached local matching,
+category cycling, preview and explicit confirmation. Campus transfers IDs through SceneFlow
+and rolls back invalid destinations. Building search shares the existing endpoint and route
+session. Updated validation, guides, decisions, roadmap and verification evidence.
+
+Unity 6000.6.12f1 passed 47 EditMode and 29 PlayMode tests after correcting anchor visibility
+and the result-list fixture. See Testing.md for diagnostics, timing, nine captures and physical
+checks still pending. No new dependencies, device claims or M4 implementation.

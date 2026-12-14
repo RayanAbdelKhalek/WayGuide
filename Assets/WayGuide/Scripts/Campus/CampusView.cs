@@ -39,6 +39,7 @@ namespace WayGuide.Campus
         private void Press(Vector2 position) { selected = Hit(position); selected?.SetFeedback(true); }
         private void Release() { if (Flow == null || !Flow.Busy) selected?.SetFeedback(false); }
         private void Tap(Vector2 position) { var building = Hit(position); if (building != null) Select(building); }
+        public void EnterRoom(SelectableBuilding building, string id) => Flow.Enter(building.Definition, building.Focus, id);
         public void Select(SelectableBuilding building)
         {
             if (Flow == null || Flow.Busy || cameraRig.Animating) return;

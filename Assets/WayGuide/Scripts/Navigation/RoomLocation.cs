@@ -3,12 +3,19 @@ using UnityEngine;
 
 namespace WayGuide.Navigation
 {
-    /// <summary>Physical binding by stable directory ID. Temporary labels are replaced by directory metadata in M3.</summary>
+    /// <summary>Physical data stays in the scene. The loaded directory supplies all descriptive text.</summary>
     public sealed class RoomLocation : MonoBehaviour
     {
         [SerializeField] private string stableId;
-        [SerializeField] private string displayName;
-        [SerializeField] private string category;
+        public Data.Poi Metadata { get; private set; }
+        public bool Selectable => selectionColliders != null && Array.Exists(selectionColliders, c => c != null);
+        public void Bind(Data.Poi entry)
+        {
+            Metadata = entry;
+            if (labelAnchor) labelAnchor.GetComponent<TMPro.TMP_Text>().text = DisplayName;
+        }
+        // Keep the anchor usable for geometry queries even while overview hides its text.
+        public void ShowLabel(bool visible) { if (labelAnchor) labelAnchor.GetComponent<TMPro.TMP_Text>().enabled = visible; }
         [SerializeField] private FloorNavigation floor;
         [SerializeField] private Transform[] entrances;
         [SerializeField] private Collider[] selectionColliders;
@@ -16,8 +23,8 @@ namespace WayGuide.Navigation
         [SerializeField] private bool publiclyTraversable;
         [SerializeField] private GameObject highlight;
         public string Id => stableId;
-        public string DisplayName => displayName;
-        public string Category => category;
+        public string DisplayName => Metadata?.displayName ?? "Unknown room";
+        public string Category => Metadata?.category?.displayName ?? "";
         public FloorNavigation Floor => floor;
         public Transform[] Entrances => entrances;
         public bool PubliclyTraversable => publiclyTraversable;

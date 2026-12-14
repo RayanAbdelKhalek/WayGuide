@@ -1,7 +1,7 @@
 # WayGuide Code Guide
 
-Current scope: M0–M2.1. Read this alongside ConfigurationGuide.md for exact Inspector settings.
-All paths below are relative to the repository. No M3 directory or search is implemented.
+Current scope: M0–M3. Read this alongside ConfigurationGuide.md for exact Inspector settings.
+All paths below are relative to the repository. See the M3 section for offline search.
 
 ## Architecture in plain language
 
@@ -54,7 +54,7 @@ All script paths in this table start at `Assets/WayGuide/Scripts/`.
 | Buildings/OverviewLayout.cs | Projects conservative corners and separates floors at both scroll endpoints. |
 | Navigation/FloorNavigation.cs | Floor-filtered sampling and complete native paths; fixed/visual coordinate conversion. |
 | Navigation/NavigationConnector.cs | ConnectorKind, ConnectorStop, StairConnection and NavigationConnector configuration/validation. |
-| Navigation/RoomLocation.cs | Physical stable-ID binding to floor, entrances, selection colliders, temporary name/category and highlight. |
+| Navigation/RoomLocation.cs | Physical stable-ID binding to floor, entrances, selection colliders, directory metadata and highlight. |
 | Navigation/RouteGraph.cs | RouteNode, RouteEdge, NavigationRoute data and Dijkstra solver; no renderer ownership. |
 | Navigation/RoutePlanner.cs | Configuration validation/signature, fixed graph cache, dynamic endpoint candidates and preference/fallback searches. |
 | Navigation/NavigationSession.cs | NavigationEndpoint, selection/calculation enums and session state; revision-based invalidation. |
@@ -206,7 +206,7 @@ responsibilities. The native corner paths are deliberately unsmoothed for correc
 - Investigate a bad route: validate baked paths, connector costs and entrances before Dijkstra.
   RoutePlanner.PathQueries helps distinguish calculation from presentation-only changes.
 - Change route appearance: RouteDisplay fields/material and Route.shader; do not change graph costs.
-- Add future directory metadata: keep RoomLocation stable IDs as physical bindings; M3 needs approval.
+- Edit directory metadata using the M3 workflow below.
 - Change transitions: SceneFlow retains ownership; don't introduce DontDestroyOnLoad duplicates.
 
 ## Presentation rehearsal
@@ -218,3 +218,67 @@ floors, (5) Dijkstra chooses the cheapest complete route, and (6) floor-local re
 Demonstrate confirmed endpoints and explicit Navigate, rotate to see behind a wall, switch to
 overview without recalculation, then return to campus to clear the session. Explain that elevator
 preference is a routing choice, not accessibility certification or live positioning.
+
+## M3 offline directory and search
+
+For a presentation, trace **Çağla Şahin → D102 → D301 → Navigate**. Campus can answer
+“where does this professor teach?” from saved assets alone. A name can refer to several
+rooms, so the user chooses the room. Only after confirmation does Unity load the building,
+find its physical doorways and ask for a starting point. The map and search share one session.
+
+All paths here start at Assets/WayGuide/Scripts. Data/BuildingDefinition.cs links a supported
+building to Data/BuildingDirectory.cs. Its Poi records hold searchable text, the stable floor ID,
+a campus-readable floor caption, optional Professor entries and reusable Data/PoiCategory.cs
+assets. Navigation/RoomLocation.cs owns colliders, label anchor, highlight, public-space flag
+and entrances. BuildingNavigation.Awake binds display text by stable ID. ModeChanged toggles
+the text component so hidden labels still have usable anchor transforms. A building ID plus
+a building-local POI ID survives name, code, professor and hierarchy changes.
+
+### Matching and ordering
+
+Data/DestinationSearch.cs builds one Row per destination at panel startup. Campus uses
+CampusView.Buildings and includes building rows, even Library. BuildingView supplies a single
+definition and excludes building rows. Hidden rooms are skipped. A specific category excludes
+building rows. Category options come from searchable entries. Each row caches normalized names,
+aliases, category terms, codes and professor names. Descriptions appear during inspection only.
+The best field score wins once per room. Multiple professors remain visible in the caption.
+
+Normalize maps uppercase dotted İ and lowercase dotless ı to i before invariant lowercase,
+decomposes Unicode accents and drops combining marks. Non-alphanumeric runs become a single
+space, with outer spaces removed. Thus ÇĞÖŞÜ becomes cgosu. Original strings stay intact.
+Only person fields and corresponding queries skip leading whole title words such as Prof,
+Professor, Dr, Doç, Doktor, Öğr and Üyesi. Internal substrings survive. Code comparisons
+also remove spaces. Only codes get O/0 and I/l/1 equivalence, after ordinary exact and prefix
+checks, with a minimum three-character confusion query. D101 never becomes D102 by edit distance.
+
+Rank assigns tiers 0 through 6 for exact, exact alias, prefix, substring, unordered word
+prefixes within a field, code confusion, then one edit. Within a tier, codes precede names,
+people and categories. Ordinal building and POI IDs settle ties. Short or numeric text skips
+fuzzy matching. OneEdit scans the common prefix, then checks the remaining suffix after one
+insertion, deletion, substitution or adjacent swap. With distance limited to one, these exhaust
+the possible repairs in linear time and constant extra space per pair. This avoids a full
+distance matrix. Candidate words and whole fields are checked. Queries over 64 normalized
+characters skip fuzzy matching. Find scans cached fields on changes and sorts matching rows
+in O(R log R) for R results. Token splitting and sorting still allocate per query.
+
+### UI and endpoint lifecycle
+
+UI/DirectoryPanel.cs owns the saved modal, input events, cycling category filter, reusable
+button pool and preview. Map gestures and direct camera movement are suspended while open.
+Android adjusts the list bottom using reported keyboard overlap. Inspect dismisses keyboard
+input. Closing a preview leaves existing endpoints intact. The heading identifies origin mode
+only after Set start or the post-campus start prompt. Otherwise building search sets a destination.
+
+CampusView.EnterRoom passes the two IDs to Core/SceneFlow.cs. They live only in that transition
+coroutine. The source survives until the new view has started and ConfirmSearch succeeds.
+A missing binding or mismatched building unloads the destination and restores campus. Success
+begins origin selection. Building-only choices use CampusView.Select, including unavailable
+feedback. BuildingNavigation.Resolve checks unique binding, floor membership, collider and
+a sampled entrance before selecting the existing floor and calling Begin, SelectRoom and
+Confirm. This invalidates an old route, preserves the other endpoint and leaves calculation
+to Navigate. RoutePlanner still evaluates all entrances. No directory search calls Dijkstra.
+
+Tests live in Assets/WayGuide/Tests/EditMode/DirectoryTests.cs and
+Tests/PlayMode/DirectoryIntegrationTests.cs. Investigate empty results by checking Searchable,
+category, aliases and scope first. For a failed confirmation run Validate open building and
+compare the two stable IDs, floor, selection colliders and entrances.

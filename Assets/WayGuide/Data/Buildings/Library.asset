@@ -16,3 +16,8 @@ MonoBehaviour:
   displayName: Library
   supported: 0
   scenePath: 
+  english: Library
+  turkish: "K\xFCt\xFCphane"
+  aliases:
+  - books
+  directory: {fileID: 0}

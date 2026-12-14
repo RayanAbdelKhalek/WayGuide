@@ -37,13 +37,13 @@ namespace WayGuide.Core
             { var view = root.GetComponentInChildren<ExplorationView>(true); if (view != null) return view; }
             return null;
         }
-        public bool Enter(BuildingDefinition building, Vector3 focus)
+        public bool Enter(BuildingDefinition building, Vector3 focus, string roomId = null)
         {
             if (Busy || Current == null || building == null || !building.Supported) return false;
             if (!building.IsValid || !Application.CanStreamedLevelBeLoaded(building.ScenePath))
             { ShowError("The building scene is unavailable. Please return to the campus and try again."); return false; }
             campusState = Current.CameraRig.Capture(); hasCampusState = true;
-            Begin(building.ScenePath, false, focus); return true;
+            Begin(building.ScenePath, false, focus, building.Id, roomId); return true;
         }
         public bool ReturnToCampus()
         {
@@ -51,9 +51,9 @@ namespace WayGuide.Core
             if (!Application.CanStreamedLevelBeLoaded(campusPath)) { ShowError("The campus scene is unavailable."); return false; }
             Begin(campusPath, true, Vector3.zero); return true;
         }
-        private void Begin(string path, bool returning, Vector3 focus)
-        { Busy = true; Current.SetInteraction(false); errorPanel.SetActive(false); StartCoroutine(Transition(path, returning, focus)); }
-        private IEnumerator Transition(string path, bool returning, Vector3 focus)
+        private void Begin(string path, bool returning, Vector3 focus, string buildingId = null, string roomId = null)
+        { Busy = true; Current.SetInteraction(false); errorPanel.SetActive(false); StartCoroutine(Transition(path, returning, focus, buildingId, roomId)); }
+        private IEnumerator Transition(string path, bool returning, Vector3 focus, string buildingId, string roomId)
         {
             var source = Current;
             // Retain the source scene until the destination has a usable view, allowing recovery without reconstructing it.
@@ -68,16 +68,22 @@ namespace WayGuide.Core
             if (operation != null) yield return operation;
             var destinationScene = SceneManager.GetSceneByPath(path);
             var destination = destinationScene.isLoaded ? FindView(destinationScene) : null;
-            if (destination == null)
+            // Coroutine-local IDs expire on every exit. Wait for Start before selecting a floor.
+            if (destination != null && roomId != null) yield return null;
+            var target = destination as Buildings.BuildingView;
+            var navigation = target ? target.GetComponent<Navigation.BuildingNavigation>() : null;
+            if (destination == null || (roomId != null && (!navigation || !target.Definition || target.Definition.Id != buildingId ||
+                !navigation.ConfirmSearch(roomId, Navigation.SelectionMode.Destination))))
             {
                 if (destinationScene.isLoaded) yield return SceneManager.UnloadSceneAsync(destinationScene);
                 source.SetVisible(true);
                 if (!returning && hasCampusState) source.CameraRig.Restore(campusState);
                 yield return Fade(0); loadingScreen.blocksRaycasts = false; Busy = false;
-                source.SetInteraction(true); ShowError("Unable to open the map. Your previous view has been restored.");
+                source.SetInteraction(true); ShowError(roomId == null ? "Unable to open the map. Your previous view has been restored." : "Room unavailable. Check the directory and floor binding.");
                 yield break;
             }
             destination.Bind(this); destination.SetInteraction(false);
+            if (roomId != null) navigation.SetOrigin();
             Current = destination;
             SceneManager.SetActiveScene(destinationScene);
             if (returning && hasCampusState) destination.CameraRig.Restore(campusState);

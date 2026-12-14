@@ -10,6 +10,10 @@ namespace WayGuide.Data
         [SerializeField] private bool supported;
         [SerializeField, Tooltip("Full scene asset path included in Build Profiles.")]
         private string scenePath;
+        [Header("Offline search")]
+        public string english, turkish;
+        public string[] aliases;
+        public BuildingDirectory directory;
         public string Id => stableId;
         public string DisplayName => displayName;
         public bool Supported => supported;

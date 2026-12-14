@@ -97,7 +97,7 @@ namespace WayGuide.Editor
             {
                 var visual = visibleRooms[i]; var binding = new GameObject(names[i] + "Binding").transform; binding.SetParent(floor.PresentationRoot, false);
                 var room = binding.gameObject.AddComponent<RoomLocation>();
-                Set(room, "stableId", floor.Id + "-room-" + i); Set(room, "displayName", names[i] + " " + floor.Level + (i + 1)); Set(room, "category", names[i]); Set(room, "floor", nav); Set(room, "publiclyTraversable", i == 2);
+                Set(room, "stableId", floor.Id + "-room-" + i); Set(room, "floor", nav); Set(room, "publiclyTraversable", i == 2);
                 Array(room, "selectionColliders", new Object[] { visual.GetComponent<Collider>() });
                 // Room zero has two real door openings; replace only its corridor wall pieces.
                 float x = visual.localPosition.x, side = Mathf.Sign(visual.localPosition.z);
@@ -159,7 +159,7 @@ namespace WayGuide.Editor
         {
             var building = Object.FindAnyObjectByType<BuildingNavigation>();
             if (building == null) throw new InvalidOperationException("Open a configured building scene first.");
-            string error = new RoutePlanner(building.Floors, building.Connectors).Validate();
+            string error = building.ValidateDirectory() ?? new RoutePlanner(building.Floors, building.Connectors).Validate();
             if (error != null) throw new InvalidOperationException(error);
             var ids = new System.Collections.Generic.HashSet<string>();
             foreach (var room in building.Rooms)

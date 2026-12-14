@@ -31,6 +31,7 @@ namespace WayGuide.Buildings
         [Header("Navigation input ownership")]
         [SerializeField] private WayGuide.Navigation.BuildingNavigation navigation;
         public event Action ModeChanged;
+        public BuildingDefinition Definition => definition;
         public FloorPresentation[] Floors => floors;
         public bool IsOverview { get; private set; }
         public FloorPresentation SelectedFloor { get; private set; }

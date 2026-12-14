@@ -1,6 +1,6 @@
 # Configuration Guide
 
-Current implementation: M0–M2.1, Unity 6000.6.12f1. Edit saved scenes outside Play Mode;
+Current implementation: M0–M3, Unity 6000.6.12f1. Edit saved scenes outside Play Mode;
 Play Mode changes normally disappear on exit. Paths below are relative to the project.
 No camera or appearance adjustment requires a NavMesh rebake. Save modified scenes/assets.
 
@@ -149,7 +149,7 @@ recalculate routes. Restart Play Mode after authoring edits to avoid stale sessi
 ## Rooms and connectors
 
 Room bindings live under each **Presentation**, e.g. **ClassroomBinding → Room Location**.
-Ordinary Inspector fields: Stable Id, Display Name, Category, Floor, Entrances, Selection
+Ordinary Inspector fields: Stable Id, Floor, Entrances, Selection
 Colliders, Label Anchor, Publicly Traversable, Highlight (serialized camelCase equivalents).
 Entrances is a Transform array; Entrance1/Entrance2 children identify physical door candidates
 in the presentation-local frame. Move them to real walkable door approaches. More valid
@@ -157,7 +157,7 @@ entrances give the planner more candidates; they are not arbitrary path shortcut
 an entrance on existing walkable geometry needs validation, not rebake; changing walls or
 walkable corridors requires matching navigation geometry and rebake. Publicly Traversable is
 metadata; toggling it alone does **not** make a room walkable. Highlight and colliders must
-reference saved scene objects. Labels do not constitute a searchable directory yet.
+reference saved scene objects. Labels resolve from the M3 directory.
 
 **BuildingExploration → Staircase1 / Staircase2 / Elevator → Navigation Connector**:
 
@@ -203,3 +203,34 @@ Change one related group, save, run from Bootstrap, inspect campus/overview/indi
 then run relevant tests (Docs/Testing.md). For navigation edits rebake when required and run
 Validate open building. Review scene/asset diffs and preserve unrelated owner settings.
 Keep this guide and CodeGuide.md synchronized whenever systems or important fields change.
+
+## M3 directory authoring quick reference
+
+All paths below start at Assets/WayGuide. Edit outside Play Mode and save, then restart from
+Bootstrap to rebuild cached search rows. The sample staff and assignments are fictional.
+
+| Asset or hierarchy | Inspector fields and effects |
+|---|---|
+| Data/Buildings/Prototype.asset and Library.asset → Building Definition → Offline search | English, Turkish, Aliases, Directory. Set Supported and Scene Path for a usable indoor scene. Library deliberately has no directory. |
+| Data/Buildings/PrototypeDirectory.asset → Building Directory → Entries | Stable Id, Floor Id, Floor Name, Display Name, English, Turkish, Code, Category, Aliases, Professors, Description, Searchable. Keep Floor Name synchronized with the floor caption. |
+| Each Professors element | Display Name, Title, Aliases. Add several elements or repeat a person on several rooms. Update each assignment when renaming. |
+| Data/Categories/*.asset → Poi Category | Stable Id, Display Name, English, Turkish, Aliases, Color, Icon. Use Create → WayGuide → POI Category and assign the asset on entries. Color and optional sprite are independent metadata reserved for styling. The provisional list displays category text. |
+| Scenes/Campus.unity → CampusUI/SafeArea and Scenes/Building_Prototype.unity → BuildingUI/SafeArea → Directory Panel → Matching | Fuzzy Minimum defaults to 5 normalized characters, range 4–12. Raising it reduces short typo suggestions. Configure each scope separately. |
+| Both SafeArea/Directory hierarchies | Query (TMP Input Field, Character Limit 80), Category, Clear, Close, Results/Rows, Information, ConfirmSearch. Edit Prefabs/UI/SearchResult.prefab for pooled row appearance. |
+
+To add a room, expand Entries and assign a unique stable ID matching Room Location → Stable Id
+on the selected floor's Presentation binding. Copy Floor Presentation → Stable Id to Floor Id.
+Assign Category and a nonempty display name. Add aliases in either language, optionally a code,
+description and staff. Clear Searchable for map-only selection. Register the binding in
+BuildingExploration → Building Navigation → Rooms, set its Floor, Entrances, Selection Colliders,
+Label Anchor and Highlight. Names and categories now come exclusively from the directory.
+Do not put scene objects in assets. Run WayGuide → Navigation → Validate open building.
+Fix duplicate IDs, missing metadata, invalid category, incorrect floors or unsampled entrances
+before shipping. Text edits require no rebake. Geometry changes follow the earlier rebake steps.
+
+For another supported building create a Building Definition and Create → WayGuide → Building
+Directory, assign a unique building ID, directory and enabled scene path, register its campus
+Selectable Building in Campus View → Buildings and use the same definition in Building View.
+Reuse the saved search hierarchy and rebind Directory Panel → View to the local view.
+The directory has one owner. Category All includes buildings on campus. Cycling to a specific
+category shows only rooms. No list is shown for an empty query.

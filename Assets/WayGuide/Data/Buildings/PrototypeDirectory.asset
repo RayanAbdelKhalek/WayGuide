@@ -1,0 +1,251 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e8b85d8bcb7a24c8e8e5a02b18557d, type: 3}
+  m_Name: PrototypeDirectory
+  m_EditorClassIdentifier: WayGuide.Runtime::WayGuide.Data.BuildingDirectory
+  entries:
+  - stableId: prototype-floor-0-room-0
+    floorId: prototype-floor-0
+    floorName: Ground floor
+    displayName: Classroom 01
+    english: Classroom 01
+    turkish: Derslik 01
+    code: D101
+    category: {fileID: 11400000, guid: 56bde8d2261bb114db738807a4393a1a, type: 2}
+    aliases:
+    - Classroom 01
+    - Derslik
+    - lecture room
+    professors: []
+    description: 
+    searchable: 1
+  - stableId: prototype-floor-0-room-1
+    floorId: prototype-floor-0
+    floorName: Ground floor
+    displayName: Faculty Office
+    english: Office 02
+    turkish: Ofis 02
+    code: D102
+    category: {fileID: 11400000, guid: 4bccb42e2d38f65419d27eda2a635b07, type: 2}
+    aliases:
+    - Office 02
+    - Ofis
+    - faculty
+    professors:
+    - displayName: "\xC7a\u011Fla \u015Eahin"
+      title: Prof. Dr.
+      aliases:
+      - C Sahin
+    - displayName: "\xD6zg\xFCr I\u015F\u0131k"
+      title: "Do\xE7. Dr."
+      aliases: []
+    description: "Fictional teaching staff \xB7 Demo data"
+    searchable: 1
+  - stableId: prototype-floor-0-room-2
+    floorId: prototype-floor-0
+    floorName: Ground floor
+    displayName: Public hall 03
+    english: Public hall 03
+    turkish: Ortak alan 03
+    code: D103
+    category: {fileID: 11400000, guid: 5d13adec5c14e0b4baf8b0ddb4ecf51b, type: 2}
+    aliases:
+    - Public hall 03
+    - Ortak alan
+    - public hall
+    professors: []
+    description: 
+    searchable: 1
+  - stableId: prototype-floor-0-room-3
+    floorId: prototype-floor-0
+    floorName: Ground floor
+    displayName: Laboratory 04
+    english: Laboratory 04
+    turkish: Laboratuvar 04
+    code: D104
+    category: {fileID: 11400000, guid: 0dade47703695a84db233d04dad51086, type: 2}
+    aliases:
+    - Laboratory 04
+    - Laboratuvar
+    - lab
+    professors: []
+    description: 
+    searchable: 1
+  - stableId: prototype-floor-0-room-4
+    floorId: prototype-floor-0
+    floorName: Ground floor
+    displayName: Restroom 05
+    english: Restroom 05
+    turkish: Tuvalet 05
+    code: 
+    category: {fileID: 11400000, guid: c14d4a1bdad1c0c4fb4b3f5df2a1ce33, type: 2}
+    aliases:
+    - Restroom 05
+    - Tuvalet
+    - wc
+    professors: []
+    description: 
+    searchable: 1
+  - stableId: prototype-floor-1-room-0
+    floorId: prototype-floor-1
+    floorName: First floor
+    displayName: Classroom 11
+    english: Classroom 11
+    turkish: Derslik 11
+    code: D201
+    category: {fileID: 11400000, guid: 56bde8d2261bb114db738807a4393a1a, type: 2}
+    aliases:
+    - Classroom 11
+    - Derslik
+    - lecture room
+    professors: []
+    description: 
+    searchable: 1
+  - stableId: prototype-floor-1-room-1
+    floorId: prototype-floor-1
+    floorName: First floor
+    displayName: Faculty Office
+    english: Office 12
+    turkish: Ofis 12
+    code: D202
+    category: {fileID: 11400000, guid: 4bccb42e2d38f65419d27eda2a635b07, type: 2}
+    aliases:
+    - Office 12
+    - Ofis
+    - faculty
+    professors:
+    - displayName: "\xC7a\u011Fla \u015Eahin"
+      title: Prof. Dr.
+      aliases:
+      - C Sahin
+    description: "Fictional teaching staff \xB7 Demo data"
+    searchable: 1
+  - stableId: prototype-floor-1-room-2
+    floorId: prototype-floor-1
+    floorName: First floor
+    displayName: Public hall 13
+    english: Public hall 13
+    turkish: Ortak alan 13
+    code: D203
+    category: {fileID: 11400000, guid: 5d13adec5c14e0b4baf8b0ddb4ecf51b, type: 2}
+    aliases:
+    - Public hall 13
+    - Ortak alan
+    - public hall
+    professors: []
+    description: 
+    searchable: 1
+  - stableId: prototype-floor-1-room-3
+    floorId: prototype-floor-1
+    floorName: First floor
+    displayName: Laboratory 14
+    english: Laboratory 14
+    turkish: Laboratuvar 14
+    code: D204
+    category: {fileID: 11400000, guid: 0dade47703695a84db233d04dad51086, type: 2}
+    aliases:
+    - Laboratory 14
+    - Laboratuvar
+    - lab
+    professors: []
+    description: 
+    searchable: 1
+  - stableId: prototype-floor-1-room-4
+    floorId: prototype-floor-1
+    floorName: First floor
+    displayName: Restroom 15
+    english: Restroom 15
+    turkish: Tuvalet 15
+    code: 
+    category: {fileID: 11400000, guid: c14d4a1bdad1c0c4fb4b3f5df2a1ce33, type: 2}
+    aliases:
+    - Restroom 15
+    - Tuvalet
+    - wc
+    professors: []
+    description: 
+    searchable: 1
+  - stableId: prototype-floor-2-room-0
+    floorId: prototype-floor-2
+    floorName: Second floor
+    displayName: Classroom 21
+    english: Classroom 21
+    turkish: Derslik 21
+    code: D301
+    category: {fileID: 11400000, guid: 56bde8d2261bb114db738807a4393a1a, type: 2}
+    aliases:
+    - Classroom 21
+    - Derslik
+    - lecture room
+    professors: []
+    description: 
+    searchable: 1
+  - stableId: prototype-floor-2-room-1
+    floorId: prototype-floor-2
+    floorName: Second floor
+    displayName: Faculty Office
+    english: Office 22
+    turkish: Ofis 22
+    code: D302
+    category: {fileID: 11400000, guid: 4bccb42e2d38f65419d27eda2a635b07, type: 2}
+    aliases:
+    - Office 22
+    - Ofis
+    - faculty
+    professors: []
+    description: "Fictional teaching staff \xB7 Demo data"
+    searchable: 1
+  - stableId: prototype-floor-2-room-2
+    floorId: prototype-floor-2
+    floorName: Second floor
+    displayName: Public hall 23
+    english: Public hall 23
+    turkish: Ortak alan 23
+    code: D303
+    category: {fileID: 11400000, guid: 5d13adec5c14e0b4baf8b0ddb4ecf51b, type: 2}
+    aliases:
+    - Public hall 23
+    - Ortak alan
+    - public hall
+    professors: []
+    description: 
+    searchable: 1
+  - stableId: prototype-floor-2-room-3
+    floorId: prototype-floor-2
+    floorName: Second floor
+    displayName: Laboratory 24
+    english: Laboratory 24
+    turkish: Laboratuvar 24
+    code: D304
+    category: {fileID: 11400000, guid: 0dade47703695a84db233d04dad51086, type: 2}
+    aliases:
+    - Laboratory 24
+    - Laboratuvar
+    - lab
+    professors: []
+    description: 
+    searchable: 1
+  - stableId: prototype-floor-2-room-4
+    floorId: prototype-floor-2
+    floorName: Second floor
+    displayName: Restroom 25
+    english: Restroom 25
+    turkish: Tuvalet 25
+    code: 
+    category: {fileID: 11400000, guid: c14d4a1bdad1c0c4fb4b3f5df2a1ce33, type: 2}
+    aliases:
+    - Restroom 25
+    - Tuvalet
+    - wc
+    professors: []
+    description: 
+    searchable: 0

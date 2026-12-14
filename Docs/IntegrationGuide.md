@@ -129,7 +129,7 @@ A selection collider should cover the visible room surface; walls can use separa
 ### Rooms and entrances
 
 Create a RoomLocation on a saved object below Presentation. Set a unique stable directory ID,
-temporary display name/category, FloorNavigation reference, selection collider array and label
+FloorNavigation reference, selection collider array and label
 anchor. Create entrance transforms below Presentation on the corridor side of each doorway;
 assign every entrance to the array. Ordinary room interiors remain outside the NavMesh. For a
 multi-entrance room, create actual door openings and distinct valid approach transforms; all
@@ -181,3 +181,14 @@ optional speed and the three marker prefabs. Keep markers' colliders removed. Dy
 and markers are pooled within the building session beneath their floor presentation roots.
 UI lives in BuildingUI/SafeArea/NavigationPanel; all buttons/status/legend are saved editable
 Canvas objects. Temporary style and motion controls persist only appearance, never endpoints.
+
+## M3 physical binding and directory checks
+
+Follow ConfigurationGuide.md → M3 directory authoring quick reference. Keep the existing
+RoomLocation IDs and entrance/collider arrays. Edit all names, professor assignments, codes,
+aliases and category references on PrototypeDirectory.asset. Keep floor captions synchronized
+with Floor Presentation. Use WayGuide → Navigation → Validate open building after editing.
+It checks both directions of the directory mapping, floor IDs, valid category references,
+selection bindings and sampled approaches, followed by existing navigation checks. A failed
+campus confirmation restores the previous map. Fix the data before retrying. Do not rerun
+historical prototype generation. Searchable false still requires a selectable physical room.

@@ -30,7 +30,55 @@ namespace WayGuide.Navigation
         public NavigationConnector[] Connectors => connectors;
         public RouteDisplay Display => display;
         public bool CapturesPointer => draggingMarker;
-        private void Awake() { Planner = new RoutePlanner(floors, connectors); }
+        private void Awake()
+        {
+            Planner = new RoutePlanner(floors, connectors);
+            foreach (var room in rooms)
+                if (room && view.Definition.directory) room.Bind(view.Definition.directory.Find(room.Id));
+        }
+
+        public string ValidateDirectory()
+        {
+            var directory = view.Definition.directory;
+            if (!directory) return "Missing building directory.";
+            string error = directory.ValidateMetadata();
+            if (error != null) return error;
+            foreach (var room in rooms)
+                if (!room || directory.Find(room.Id) == null) return "Missing metadata for " + room?.Id;
+            foreach (var entry in directory.entries)
+                if (!Resolve(entry.stableId)) return "Invalid or missing room binding: " + entry.stableId;
+            return null;
+        }
+
+        // Never pick the first of several bindings or substitute a room on another floor.
+        public RoomLocation Resolve(string id)
+        {
+            var entry = view.Definition.directory?.Find(id);
+            if (entry == null) return null;
+            RoomLocation found = null;
+            foreach (var room in rooms)
+            {
+                if (!room || room.Id != id) continue;
+                if (found || !room.Selectable || !room.Floor || !room.Floor.Floor ||
+                    room.Floor.Floor.Id != entry.floorId || System.Array.IndexOf(floors, room.Floor) < 0 ||
+                    System.Array.IndexOf(view.Floors, room.Floor.Floor) < 0) return null;
+                found = room;
+            }
+            if (!found || found.Entrances == null) return null;
+            for (int i = 0; i < found.Entrances.Length; i++)
+                if (found.Entrances[i] && found.Floor.TrySample(found.EntranceLocal(i), out _)) return found;
+            return null;
+        }
+
+        public bool ConfirmSearch(string id, SelectionMode purpose)
+        {
+            var room = Resolve(id);
+            if (!room || room.Metadata?.searchable != true || purpose == SelectionMode.None) return false;
+            view.SelectFloor(room.Floor.Floor);
+            if (view.SelectedFloor != room.Floor.Floor) return false;
+            Session.Begin(purpose);
+            return SelectRoom(room) && Session.Confirm();
+        }
         private void OnEnable()
         {
             Session.Changed += Refresh;
@@ -45,7 +93,13 @@ namespace WayGuide.Navigation
             view.Gestures.PointerEnded -= EndPointer; view.Gestures.Dragged -= Drag; view.ModeChanged -= ModeChanged;
             Session.Clear(); Session.Changed -= Refresh;
         }
-        private void ModeChanged() { draggingMarker = false; Refresh(); }
+        private void ModeChanged()
+        {
+            draggingMarker = false;
+            foreach (var room in rooms)
+                if (room) room.ShowLabel(!view.IsOverview);
+            Refresh();
+        }
         public void SetOrigin() { Session.Begin(SelectionMode.Origin); }
         public void SetDestination() { Session.Begin(SelectionMode.Destination); }
         public void Confirm() { Session.Confirm(); }
