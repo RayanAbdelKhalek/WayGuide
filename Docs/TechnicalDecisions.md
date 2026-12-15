@@ -159,3 +159,11 @@ Bake to a new asset so a shared old asset is never overwritten. Leave global age
 Unity's Navigation window. Signed agent IDs may be negative. Use live filtered probes for
 walkability. The manager archives removed physical hierarchies and retains detached references'
 objects. Validation only inspects loaded physical scenes to preserve unsaved owner work.
+
+## M5 decisions
+
+- Use two static Inter 4.1 TMP atlases from the official release (Regular and SemiBold) with the project's LiberationSans SDF fallback. This bounds atlas growth. Font sources and the SIL Open Font License 1.1 are under Assets/WayGuide/Art/Inter. Original icons use editable uGUI strokes. The text wordmark and colors are provisional.
+- Use direct Unity Localization assets and a dedicated translation editor to avoid modifying the owner's Addressables setup. English is the initial and reset language. A separate completion flag distinguishes a confirmed choice from a default.
+- Keep existing route keys. A single sensitivity multiplier scales input before camera constraints. Preserve separate overview units. A configurable consecutive-window policy latches the reduced target for the process to avoid oscillation.
+- Request visible Android bars with Screen.fullScreen disabled at player startup. The serialized fullscreen default is retained because Unity rewrote it during import. The OS may still impose edge-to-edge behavior. Avoid native overrides.
+- Use a category list with pooled result-style buttons, optional icons and a tinted fallback chip. Back closes the list first. A route remains intact across settings and language changes. Endpoint editing still invalidates it.

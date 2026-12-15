@@ -204,3 +204,7 @@ Connect actual stair stops, measure walking lengths and remove prototype-only el
 from the working copy. Verify same-floor and ground-to-third routes through Bootstrap. M4 supplies
 authoring tools only. No real building geometry, elevations, measured costs or university directory
 data are included.
+
+## M5 UI integration
+
+When authoring supported buildings, retain the approved BuildingUI hierarchy and the Building View, Building Navigation, Directory Panel and Route Display references. Assign the settings button to ExplorationView.Settings. Use the existing saved floor entry and result prefabs, including the Badge image. Test new names in both languages on the narrowest target. Keep the search dataset bilingual. Ground through third floor captions use the existing English captions as lookup inputs. Custom captions pass through unchanged until a corresponding mapping and translation are added. See ConfigurationGuide.md for exact overrides and Testing.md for smoke checks.

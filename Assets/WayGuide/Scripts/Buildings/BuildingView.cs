@@ -47,7 +47,24 @@ namespace WayGuide.Buildings
                 entries[i] = Instantiate(selectorPrefab, selectorContent);
                 entries[i].Bind(floor.DisplayName, () => SelectFloor(floor));
             }
-            ready = true; EnterOverview();
+            ready = true;
+            if (AppSettings.Current) AppSettings.Current.Changed += Translate;
+            EnterOverview();
+        }
+        private void OnDestroy() { if (AppSettings.Current) AppSettings.Current.Changed -= Translate; }
+        private void Translate()
+        {
+            title.text = AppSettings.Text("title",AppSettings.Building(definition),
+                IsOverview ? AppSettings.Text("allFloors") : AppSettings.Floor(SelectedFloor.DisplayName));
+            hint.gameObject.SetActive(IsOverview);
+            hint.text = AppSettings.Text(IsOverview ? "overviewHint" : "pan");
+            for (int i = 0; i < floors.Length; i++)
+            {
+                var floor = floors[i];
+                var caption = AppSettings.Floor(floor.DisplayName);
+                entries[i].Bind(caption, () => SelectFloor(floor));
+                floor.LabelAnchor.GetComponentInChildren<TMP_Text>(true).text = caption;
+            }
         }
         private void OnEnable()
         {
@@ -71,8 +88,7 @@ namespace WayGuide.Buildings
         private void EnterOverview()
         {
             IsOverview = true; SelectedFloor = null; individualControls.SetActive(false);
-            title.text = definition.DisplayName + " · All floors";
-            hint.text = "Drag vertically · Tap a floor to explore";
+            Translate();
             cameraRig.RotationEnabled = false;
             cameraRig.MovementEnabled = false; cameraRig.StopMotion(); gestures.Cancel(); scrollVelocity = 0;
             RebuildOverview();
@@ -106,8 +122,7 @@ namespace WayGuide.Buildings
                 floors[i].RestorePresentation(); floors[i].PresentationRoot.gameObject.SetActive(floors[i] == floor);
                 floors[i].LabelAnchor.gameObject.SetActive(false); entries[i].SetSelected(floors[i] == floor);
             }
-            title.text = floor.DisplayName; individualControls.SetActive(true);
-            hint.text = "Drag to pan · Pinch or scroll to zoom";
+            individualControls.SetActive(true); Translate();
             cameraRig.RotationEnabled = true;
             cameraRig.MovementEnabled = true; cameraRig.Frame(floor.WorldBounds);
             ModeChanged?.Invoke();

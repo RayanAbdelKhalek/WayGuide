@@ -399,3 +399,7 @@ directory, bilingual search and confirmed endpoint workflows. M4 remains outside
 
 [Milestone4Brief.md](Milestone4Brief.md) authorizes the Editor Building Manager, placement,
 validation, CSV and four-floor rehearsal. M5 and real-building integration await approval.
+
+## Approved M5 scope
+
+See Milestone5Brief.md for the authorized bilingual mobile interface, persistent settings, automatic frame-rate fallback and Android smoke-build attempt. No real-building integration, later milestone work or release signing is authorized.

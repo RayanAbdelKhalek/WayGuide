@@ -19,7 +19,19 @@ namespace WayGuide.Campus
         public bool Owns(Collider candidate) => System.Array.IndexOf(selectionColliders, candidate) >= 0;
         private void Awake()
         { block = new MaterialPropertyBlock(); label.text = definition.DisplayName; SetFeedback(false); }
-        public void SetLabelsVisible(bool visible) => labelAnchor.gameObject.SetActive(visible);
+        private void OnEnable()
+        {
+            if (!Core.AppSettings.Current) return;
+            Core.AppSettings.Current.Changed += Refresh;
+            Refresh();
+        }
+        private void OnDisable() { if (Core.AppSettings.Current) Core.AppSettings.Current.Changed -= Refresh; }
+        private void Refresh()
+        {
+            label.text = Core.AppSettings.Building(definition);
+            SetLabelsVisible(Core.AppSettings.Current.Buildings);
+        }
+        public void SetLabelsVisible(bool visible) => label.enabled = visible;
         public void SetFeedback(bool selected)
         {
             outline.SetActive(selected);

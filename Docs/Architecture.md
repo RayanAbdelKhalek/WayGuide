@@ -267,3 +267,9 @@ Professor.personId distinguishes assignments without merging names. Poi.awaiting
 incomplete search destinations, selection and labels until explicit activation. Floor Presentation
 remains the source of floor captions, copied into the directory for campus search. The manager
 preserves the separation of visual and fixed navigation roots. See BuildingManagerGuide.md.
+
+## M5 mobile interface
+
+Bootstrap/Application owns AppSettings and MobileMenu alongside SceneFlow. One loaded owner reads PlayerPrefs before content loads. Two Unity Localization Locale and StringTable pairs share one key asset and are directly serialized on AppSettings. No network, runtime Addressables initialization, scene reload or cloud service is needed. The current locale is local to WayGuide. The package's global selected locale is left alone.
+
+Bootstrap/PersistentUI owns the saved language, settings, confirmation, loading and error views. CampusUI and BuildingUI keep their own map controls under SafeArea. The original additive transition, camera, fixed navigation roots and floor isolation remain authoritative. ThemeBinding applies a MobileTheme once and observes text changes only when a translation key is bound. Data-dependent rows, badges and floor entries use saved prefabs. Settings events update live labels, status and material properties independently of route planning.

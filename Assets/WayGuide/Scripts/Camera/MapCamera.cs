@@ -51,6 +51,7 @@ namespace WayGuide.Camera
         private Vector3 velocity;
         private bool dragging;
         public UnityEngine.Camera Camera => viewCamera;
+        private static float UserSpeed => Core.AppSettings.Current ? Core.AppSettings.Current.Sensitivity : 1;
         public bool Animating { get; private set; }
         public bool MovementEnabled { get; set; } = true;
         public bool RotationEnabled { get; set; }
@@ -60,7 +61,8 @@ namespace WayGuide.Camera
         public static Vector3 ClampFocus(Vector3 point, Rect limits) => new Vector3(
             Mathf.Clamp(point.x, limits.xMin, limits.xMax), point.y, Mathf.Clamp(point.z, limits.yMin, limits.yMax));
 
-        private void Awake() { Frame(contentBounds); }
+        private void Awake() => FrameConfiguredBounds();
+        public void FrameConfiguredBounds() => Frame(contentBounds);
         public void Frame(Bounds bounds)
         {
             viewCamera.fieldOfView = 45;
@@ -95,9 +97,9 @@ namespace WayGuide.Camera
             point = default; return false;
         }
         public void Pan(Vector2 from, Vector2 to)
-        { PanWithSensitivity(from, to, mousePanSensitivity); }
+        { PanWithSensitivity(from, to, mousePanSensitivity * UserSpeed); }
         public void PanTouch(Vector2 from, Vector2 to)
-        { PanWithSensitivity(from, to, touchPanSensitivity); }
+        { PanWithSensitivity(from, to, touchPanSensitivity * UserSpeed); }
         private void PanWithSensitivity(Vector2 from, Vector2 to, float sensitivity)
         {
             if (!InteractionEnabled || !MovementEnabled || Animating || !GroundPoint(from, out var a) || !GroundPoint(to, out var b)) return;
@@ -107,9 +109,9 @@ namespace WayGuide.Camera
             velocity = Vector3.ClampMagnitude(delta / Mathf.Max(.001f, Time.unscaledDeltaTime), 100);
         }
         public void Zoom(Vector2 anchor, float amount)
-        { ZoomByLogDistance(anchor, amount * touchPinchSensitivity); }
+        { ZoomByLogDistance(anchor, amount * touchPinchSensitivity * UserSpeed); }
         public void ZoomWheel(Vector2 anchor, float rawDelta)
-        { ZoomByLogDistance(anchor, PointerGestures.NormalizeWheelDelta(rawDelta) * mouseWheelZoomSensitivity); }
+        { ZoomByLogDistance(anchor, PointerGestures.NormalizeWheelDelta(rawDelta) * mouseWheelZoomSensitivity * UserSpeed); }
         private void ZoomByLogDistance(Vector2 anchor, float amount)
         {
             if (!InteractionEnabled || !MovementEnabled || Animating) return;
@@ -121,8 +123,8 @@ namespace WayGuide.Camera
                 current.focus = desired.focus = ClampFocus(current.focus + before - after, movementBounds);
             velocity = Vector3.zero; Apply();
         }
-        public void RotateMouse(float screenWidthFraction) => Rotate(screenWidthFraction * mouseRotationSensitivity);
-        public void RotateTouch(float degrees) => Rotate(degrees * touchRotationSensitivity);
+        public void RotateMouse(float screenWidthFraction) => Rotate(screenWidthFraction * mouseRotationSensitivity * UserSpeed);
+        public void RotateTouch(float degrees) => Rotate(degrees * touchRotationSensitivity * UserSpeed);
         /// <summary>Requests yaw only. No floor transform, route or NavMesh is touched.</summary>
         public void Rotate(float degrees)
         {

@@ -9,6 +9,8 @@ namespace WayGuide.Core
         [SerializeField] protected PointerGestures gestures;
         [SerializeField] private AudioListener audioListener;
         [SerializeField] private Canvas interfaceCanvas;
+        public UI.DirectoryPanel Directory => interfaceCanvas.GetComponentInChildren<UI.DirectoryPanel>(true);
+        public void Settings() => Flow.GetComponent<UI.MobileMenu>().Open();
         public MapCamera CameraRig => cameraRig;
         public PointerGestures Gestures => gestures;
         protected SceneFlow Flow { get; private set; }

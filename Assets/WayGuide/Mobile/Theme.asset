@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aec74fbb0713e5b408ff69c74f78549c, type: 3}
+  m_Name: Theme
+  m_EditorClassIdentifier: WayGuide.Runtime::WayGuide.UI.MobileTheme
+  primary: {r: 0.5254902, g: 0.12156863, b: 0.25490198, a: 1}
+  dark: {r: 0.3764706, g: 0.08235294, b: 0.18039216, a: 1}
+  background: {r: 0.95686275, g: 0.9607843, b: 0.96862745, a: 1}
+  surface: {r: 1, g: 1, b: 1, a: 1}
+  ink: {r: 0.1254902, g: 0.12941177, b: 0.14117648, a: 1}
+  secondary: {r: 0.4392157, g: 0.45882353, b: 0.47843137, a: 1}
+  border: {r: 0.85490197, g: 0.8627451, b: 0.8784314, a: 1}
+  success: {r: 0, g: 0.40784314, b: 0.29411766, a: 1}
+  error: {r: 0.6509804, g: 0.1254902, b: 0.10980392, a: 1}
+  selected: {r: 1, g: 0.87058824, b: 0.9019608, a: 1}
+  regular: {fileID: 11400000, guid: 5b900882e2a90df4c85b1f47941937b2, type: 2}
+  semibold: {fileID: 11400000, guid: 138f38e64061ca2448d9b3c1bdec2e77, type: 2}
+  rounded: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  heading: 34
+  body: 25
+  control: 23
+  small: 21
+  padding: 10
+  gap: 8

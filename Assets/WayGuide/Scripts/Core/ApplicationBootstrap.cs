@@ -12,9 +12,27 @@ namespace WayGuide.Core
         [SerializeField, Tooltip("Enabled content scene path from Build Profiles. Keep Bootstrap loaded.")]
         private string initialScenePath = "Assets/WayGuide/Scenes/Campus.unity";
 
+        [SerializeField] private FramePolicy policy = new();
+        private SceneFlow flow;
+        private bool paused;
+        private void OnApplicationPause(bool value) { paused = value; policy.Interrupt(); }
+        private void OnApplicationFocus(bool value) => policy.Interrupt();
+        private void Update()
+        {
+            if (policy.Sample(Time.unscaledDeltaTime, paused || !Application.isFocused || !flow || flow.Busy))
+            {
+                Application.targetFrameRate = Mathf.Clamp(policy.fallback,15,Application.targetFrameRate);
+                GetComponent<UI.MobileMenu>().Refresh();
+            }
+        }
+
         private IEnumerator Start()
         {
-            Application.targetFrameRate = Mathf.Max(1, targetFrameRate);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            // Request visible system bars. Android retains control of edge-to-edge behavior.
+            Screen.fullScreen = false;
+#endif
+            Application.targetFrameRate = Mathf.Clamp(targetFrameRate,30,120);
             if (string.IsNullOrWhiteSpace(initialScenePath) ||
                 !Application.CanStreamedLevelBeLoaded(initialScenePath))
             {
@@ -29,8 +47,9 @@ namespace WayGuide.Core
                 contentScene = SceneManager.GetSceneByPath(initialScenePath);
             }
             SceneManager.SetActiveScene(contentScene);
-            var sceneFlow = GetComponent<SceneFlow>();
-            if (sceneFlow != null) sceneFlow.AttachInitial(contentScene);
+            flow = GetComponent<SceneFlow>();
+            flow.AttachInitial(contentScene);
+            GetComponent<UI.MobileMenu>().Begin();
         }
     }
 }

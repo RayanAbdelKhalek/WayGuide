@@ -252,3 +252,9 @@ fixture used four actual isolated NavMeshes and routed over three stair links wi
 elevator. Saved prototype validation and CSV round trip passed without dirtying the scene.
 Testing.md records earlier failures, recovered environment diagnostics, manual checks and
 the limits of batch verification. No real geometry integration, M5 work or release builds.
+
+## M5 · 2026-12-15
+
+Implemented Milestone5Brief.md on approved M4 commit 46b6545. Authored the editable mobile UI and Inter theme, bilingual tables and translation editor. Added settings, first-run language confirmation, label and sensitivity controls, route style integration, Back handling, Android haptics and sustained-performance fallback. No new dependencies or M6 work.
+
+All 75 EditMode and 31 PlayMode cases passed in the three-scene project. The working project passed 31 PlayMode cases and has one known EditMode mismatch with the owner's fourth enabled scene. Kept the original test and local scene list. See Testing.md for the initial failures, final evidence, 13 local captures and Honor X8a checklist. Development APK succeeded with four warnings and no errors. No device performance, keyboard, insets or vibration claims. Preserved local Android compression, Addressables configuration, build settings and Building.unity outside the M5 commit.

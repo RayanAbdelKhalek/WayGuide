@@ -1,7 +1,7 @@
 {
   "name": "WayGuide.Tests.EditMode",
   "rootNamespace": "WayGuide.Tests.EditMode",
-  "references": ["WayGuide.Runtime", "WayGuide.Editor", "Unity.AI.Navigation", "Unity.RenderPipelines.Universal.Runtime"],
+  "references": ["Unity.Localization", "Unity.TextMeshPro", "WayGuide.Runtime", "WayGuide.Editor", "Unity.AI.Navigation", "Unity.RenderPipelines.Universal.Runtime"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"],
   "autoReferenced": false

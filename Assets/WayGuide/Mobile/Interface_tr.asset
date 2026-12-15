@@ -1,0 +1,367 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Interface_tr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: tr
+  m_SharedData: {fileID: 11400000, guid: 41d8a87d71345494091b833d2aa311a7, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 6538854400
+    m_Localized: Zemin kat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6673072128
+    m_Localized: 1. kat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266432
+    m_Localized: 2. kat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266433
+    m_Localized: 3. kat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266434
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266435
+    m_Localized: "T\xFCm katlar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266436
+    m_Localized: "Yukar\u0131 veya a\u015Fa\u011F\u0131 kayd\u0131r\u0131p bir kat se\xE7in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266437
+    m_Localized: "S\xFCr\xFCkleyin \xB7 \u0130ki parmakla yak\u0131nla\u015Ft\u0131r\u0131n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266438
+    m_Localized: "Bina haritas\u0131 a\xE7\u0131lamad\u0131. L\xFCtfen tekrar deneyin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266439
+    m_Localized: "Kamp\xFCs haritas\u0131 a\xE7\u0131lamad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266440
+    m_Localized: "Harita a\xE7\u0131lamad\u0131. \xD6nceki g\xF6r\xFCn\xFCme d\xF6n\xFCld\xFC."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266441
+    m_Localized: "Oda bulunamad\u0131. L\xFCtfen dizini kontrol edin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266442
+    m_Localized: "Bina a\xE7\u0131l\u0131yor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266443
+    m_Localized: "Kamp\xFCse d\xF6n\xFCl\xFCyor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266444
+    m_Localized: "Dil \u0130ngilizce olacak. T\xFCm ayarlar s\u0131f\u0131rlans\u0131n m\u0131?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266445
+    m_Localized: "WayGuide kapat\u0131ls\u0131n m\u0131?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266446
+    m_Localized: "Ayarlar\u0131 s\u0131f\u0131rla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266447
+    m_Localized: "\xC7\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266448
+    m_Localized: "A\xE7\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266449
+    m_Localized: "Kapal\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266450
+    m_Localized: "D\xFCz \xE7izgi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266451
+    m_Localized: "Kesikli \xE7izgi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266452
+    m_Localized: Oklar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266453
+    m_Localized: "Otomatik \xB7 Hedef {0} FPS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266454
+    m_Localized: "Bir koridor veya ortak alan se\xE7in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266455
+    m_Localized: "Oda giri\u015Fi bulunamad\u0131."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266456
+    m_Localized: "Ba\u015Flang\u0131\xE7  {0}     /     Hedef  {1}\n{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266457
+    m_Localized: Merdiven
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266458
+    m_Localized: "Asans\xF6r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266459
+    m_Localized: "Rota hesaplan\u0131yor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266460
+    m_Localized: "Rota bulunamad\u0131. Farkl\u0131 bir konum deneyin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266461
+    m_Localized: "Asans\xF6r kullan\u0131lam\u0131yor. Merdivenleri kullan\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266462
+    m_Localized: "Rota haz\u0131r. Rotay\u0131 izlemek i\xE7in kat de\u011Fi\u015Ftirin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266463
+    m_Localized: "Ba\u015Flang\u0131\xE7 noktan\u0131z\u0131 se\xE7in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266464
+    m_Localized: "Ba\u015Flang\u0131\xE7 onayland\u0131. Hedef se\xE7in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266465
+    m_Localized: "Noktalar onayland\u0131. Rota olu\u015Fturun."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266466
+    m_Localized: "\xD6nce bir kat se\xE7in."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266467
+    m_Localized: "Koridora dokunun veya oda aray\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266468
+    m_Localized: "Odaya dokunun veya arama yap\u0131n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266469
+    m_Localized: "Buradan ba\u015Flans\u0131n m\u0131? {0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266470
+    m_Localized: "Buraya gidilsin mi? {0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266471
+    m_Localized: '{0}  {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266472
+    m_Localized: "\u0130\u015Fareti s\xFCr\xFCkleyin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266473
+    m_Localized: "T\xFCm\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266474
+    m_Localized: "{0} \xB7 \u0130\xE7 mek\xE2n haritas\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266475
+    m_Localized: "{0} \xB7 Harita yok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266476
+    m_Localized: "{0}  {1} \xB7 {2}\n{3} \xB7 {4}{5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266477
+    m_Localized: "Kamp\xFCste ara"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266478
+    m_Localized: "Ba\u015Flang\u0131\xE7 odas\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266479
+    m_Localized: "Hedef se\xE7in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266480
+    m_Localized: Kategori   /   {0}   +
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266481
+    m_Localized: "Ad, oda kodu veya \xF6\u011Fretim \xFCyesi girin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266482
+    m_Localized: "Sonu\xE7 yok. Farkl\u0131 bir ad veya kategori deneyin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266483
+    m_Localized: "Sonu\xE7 say\u0131s\u0131: {0} \xB7 Ayr\u0131nt\u0131lar i\xE7in dokunun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266484
+    m_Localized: "\u0130ptal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266485
+    m_Localized: Kapat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266486
+    m_Localized: Temizle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266487
+    m_Localized: Onayla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266488
+    m_Localized: Ayarlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266489
+    m_Localized: Geri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266490
+    m_Localized: Genel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266491
+    m_Localized: Dil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266492
+    m_Localized: "Titre\u015Fim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266493
+    m_Localized: Harita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266494
+    m_Localized: "Bina adlar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266495
+    m_Localized: "Oda adlar\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266496
+    m_Localized: Kontroller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266497
+    m_Localized: Kamera hassasiyeti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266498
+    m_Localized: Navigasyon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266499
+    m_Localized: "Rota g\xF6r\xFCn\xFCm\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266500
+    m_Localized: "Y\xF6n animasyonu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266501
+    m_Localized: Performans
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266502
+    m_Localized: Ara
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266503
+    m_Localized: "Kamp\xFCs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266504
+    m_Localized: "G\xF6r\xFCn\xFCm\xFC s\u0131f\u0131rla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266505
+    m_Localized: "\u0130\xE7 mek\xE2n haritas\u0131 yok"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266506
+    m_Localized: "Ba\u015Flang\u0131\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266507
+    m_Localized: Hedef
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266508
+    m_Localized: "Rota olu\u015Ftur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266509
+    m_Localized: "Ye\u015Fil ba\u015Flang\u0131\xE7 \xB7 Turuncu hedef \xB7 Mavi ge\xE7i\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266510
+    m_Localized: Merdiven A
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266511
+    m_Localized: Merdiven B
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266512
+    m_Localized: "Dilinizi se\xE7in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266513
+    m_Localized: Devam et
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1909029011456
+    m_Localized: "Choose your language  /  Dilinizi se\xE7in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1909167423488
+    m_Localized: Continue  /  Devam et
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

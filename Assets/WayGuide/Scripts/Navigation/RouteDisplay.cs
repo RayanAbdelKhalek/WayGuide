@@ -29,10 +29,16 @@ namespace WayGuide.Navigation
         public RouteStyle Style { get; private set; }
         public bool Animated { get; private set; }
         private void Awake()
-        { properties = new MaterialPropertyBlock(); Style = (RouteStyle)Mathf.Clamp(PlayerPrefs.GetInt("WayGuide.RouteStyle", 0), 0, 2); Animated = PlayerPrefs.GetInt("WayGuide.RouteAnimation", 0) != 0; }
-        public void SetStyle(RouteStyle style, bool animated)
+        { properties = new MaterialPropertyBlock(); ReadSettings(); }
+        private void OnEnable() { if (Core.AppSettings.Current) Core.AppSettings.Current.Changed += ReadSettings; }
+        private void OnDisable() { if (Core.AppSettings.Current) Core.AppSettings.Current.Changed -= ReadSettings; }
+        public void SetStyle(RouteStyle style, bool animated) => Core.AppSettings.Current.Route(style, animated);
+        private void ReadSettings()
         {
-            Style = style; Animated = animated; PlayerPrefs.SetInt("WayGuide.RouteStyle", (int)style); PlayerPrefs.SetInt("WayGuide.RouteAnimation", animated ? 1 : 0); PlayerPrefs.Save();
+            var settings = Core.AppSettings.Current;
+            if (!settings) return;
+            Style = settings.Style;
+            Animated = settings.Motion;
             ApplyStyle();
         }
         private void ApplyStyle()

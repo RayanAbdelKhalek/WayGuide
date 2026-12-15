@@ -15,6 +15,10 @@ namespace WayGuide.UI
         private void Select() => selected?.Invoke();
         public void Bind(string name, Action action) { label.text = name; selected = action; }
         public void SetSelected(bool active)
-        { button.image.color = active ? activeColor : Color.white; label.color = active ? Color.white : new Color(.125f, .129f, .141f); }
+        {
+            var theme = Core.AppSettings.Current ? Core.AppSettings.Current.theme : null;
+            button.image.color = active ? (theme ? theme.primary : activeColor) : (theme ? theme.surface : Color.white);
+            label.color = active ? Color.white : (theme ? theme.ink : Color.black);
+        }
     }
 }

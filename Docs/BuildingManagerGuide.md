@@ -225,3 +225,7 @@ Use Undo/Redo for serialized changes, paired imports and ordinary hierarchy edit
 and asset changes deliberately. Asset creation, scene copies, CSV writes, global settings and
 bakes are outside reliable Undo. Use version control and backups. No automatic FBX segmentation,
 real university records, floor measurements or device verification are supplied.
+
+## M5 display language
+
+Fill the English and Turkish fields of each building, POI and category. The UI prefers the selected language, then the original display name, then the remaining translation. Codes, professor names, person IDs, stable POI IDs and physical bindings are shared. The original floor caption remains authoritative. Synchronize directory captions after floor edits. Category color and optional sprite appear in search. Missing icons use a color chip. The authoring window remains in English.

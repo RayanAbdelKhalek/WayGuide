@@ -1,3 +1,4 @@
+using static WayGuide.Core.AppSettings;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
@@ -34,6 +35,11 @@ namespace WayGuide.UI
         private string error;
         private Vector2 restingOffset;
 
+        [SerializeField] private GameObject options;
+        [SerializeField] private Transform choices;
+        private readonly List<Button> filters = new();
+        public bool FiltersVisible => options.activeSelf;
+        public bool Visible => panel.activeSelf;
         private Canvas canvas;
         private void Awake()
         {
@@ -65,22 +71,74 @@ namespace WayGuide.UI
                 categories = new PoiCategory[] { null }.Concat(index.Categories).ToArray();
             }
             catch (System.ArgumentException exception) { error = exception.Message; }
+            if (Current) Current.Changed += Translate;
+            if (categories != null)
+                for (int i = 0; i < categories.Length; i++)
+                {
+                    int slot = i;
+                    var item = Instantiate(entryPrefab,choices);
+                    item.onClick.AddListener(() => SelectCategory(slot));
+                    filters.Add(item);
+                }
             query.onValueChanged.AddListener(_ => Refresh());
+        }
+
+        private void OnDestroy() { if (Current) Current.Changed -= Translate; }
+        public void ToggleFilters()
+        {
+            query.DeactivateInputField();
+            options.SetActive(!options.activeSelf);
+            if (!options.activeSelf) return;
+            options.GetComponent<ScrollRect>().verticalNormalizedPosition = 1;
+            for (int i = 0; i < filters.Count; i++)
+            {
+                Paint(filters[i],categories[i],categories[i] ? Category(categories[i]) : Text("all"));
+                filters[i].image.color = i == category ? Current.theme.selected : Current.theme.surface;
+            }
+        }
+        private void SelectCategory(int slot)
+        {
+            category = slot;
+            options.SetActive(false);
+            Refresh();
+        }
+        private static void Paint(Button row,PoiCategory type,string caption)
+        {
+            row.GetComponentInChildren<TMP_Text>().text = caption;
+            var badge = row.transform.Find("Badge").GetComponent<Image>();
+            badge.sprite = type && type.icon ? type.icon : Current.theme.rounded;
+            badge.color = type ? type.color : Current.theme.primary;
+        }
+        private static string Caption(DestinationSearch.Row row)
+        {
+            var building = AppSettings.Building(row.Building);
+            var room = row.Room;
+            if (room == null) return Text(row.Building.Supported ? "indoor" : "unsupported",building);
+            string people = room.professors?.Length > 0 ? "\n" +
+                string.Join(", ",room.professors.Select(p => $"{p.title} {p.displayName}")) : "";
+            return Text("result",room.code,RoomName(room),Category(room.category),building,Floor(room.floorName),people);
+        }
+        private void Translate()
+        {
+            if (!Visible) return;
+            heading.text = Text(!navigation ? "campusSearch" : purpose == SelectionMode.Origin ? "startSearch" : "endSearch");
+            if (preview == null) Refresh();
+            else message.text = Caption(preview);
         }
 
         public void Open()
         {
             if (!view.Gestures.enabled || view.CameraRig.Animating) return;
             purpose = navigation && navigation.Session.Mode == SelectionMode.Origin ? SelectionMode.Origin : SelectionMode.Destination;
-            heading.text = !navigation ? "Search campus" : purpose == SelectionMode.Origin ? "Choose starting room" : "Choose destination";
             view.Gestures.enabled = false;
             view.CameraRig.StopMotion();
             view.CameraRig.InteractionEnabled = false;
+            options.SetActive(false);
             panel.SetActive(true);
             scroll.viewport.offsetMin = restingOffset;
             category = 0;
             query.SetTextWithoutNotify("");
-            Refresh();
+            Translate();
             query.ActivateInputField();
         }
 
@@ -104,14 +162,15 @@ namespace WayGuide.UI
 
         private void Refresh()
         {
+            options.SetActive(false);
             preview = null;
             confirm.gameObject.SetActive(false);
             scroll.gameObject.SetActive(true);
-            if (error != null) { message.text = error; return; }
-            filter.text = "Category · " + (categories[category] ? categories[category].displayName : "All") + "  >";
+            if (error != null) { message.text = Text("roomError"); return; }
+            filter.text = Text("category",categories[category] ? Category(categories[category]) : Text("all"));
             results = index.Find(query.text, categories[category]);
-            message.text = string.IsNullOrWhiteSpace(query.text) ? "Type a name, room code or professor" :
-                results.Count == 0 ? "No matches · Try another name or category" : results.Count + " matches · Tap to inspect";
+            message.text = string.IsNullOrWhiteSpace(query.text) ? Text("empty") :
+                results.Count == 0 ? Text("noResults") : Text("matches",results.Count);
             while (pool.Count < results.Count)
             {
                 int slot = pool.Count;
@@ -122,7 +181,7 @@ namespace WayGuide.UI
             for (int i = 0; i < pool.Count; i++)
             {
                 pool[i].gameObject.SetActive(i < results.Count);
-                if (i < results.Count) pool[i].GetComponentInChildren<TMP_Text>().text = results[i].Caption;
+                if (i < results.Count) Paint(pool[i],results[i].Room?.category,Caption(results[i]));
             }
             scroll.StopMovement();
             scroll.verticalNormalizedPosition = 1;
@@ -133,7 +192,7 @@ namespace WayGuide.UI
             query.DeactivateInputField();
             preview = results[slot];
             scroll.gameObject.SetActive(false);
-            message.text = preview.Caption + "\n" + preview.Room?.description;
+            message.text = Caption(preview);
             confirm.gameObject.SetActive(true);
         }
 
@@ -149,7 +208,7 @@ namespace WayGuide.UI
                 else campus.EnterRoom(selected, id);
             }
             else if (navigation.ConfirmSearch(preview.Room.stableId, purpose)) Close();
-            else message.text = "Room unavailable · Check the physical binding";
+            else message.text = Text("roomError");
         }
     }
 }

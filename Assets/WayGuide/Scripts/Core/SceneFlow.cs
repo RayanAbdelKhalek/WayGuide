@@ -41,14 +41,14 @@ namespace WayGuide.Core
         {
             if (Busy || Current == null || building == null || !building.Supported) return false;
             if (!building.IsValid || !Application.CanStreamedLevelBeLoaded(building.ScenePath))
-            { ShowError("The building scene is unavailable. Please return to the campus and try again."); return false; }
+            { ShowError(AppSettings.Text("buildingError")); return false; }
             campusState = Current.CameraRig.Capture(); hasCampusState = true;
             Begin(building.ScenePath, false, focus, building.Id, roomId); return true;
         }
         public bool ReturnToCampus()
         {
             if (Busy || Current == null || Current.gameObject.scene.path == campusPath) return false;
-            if (!Application.CanStreamedLevelBeLoaded(campusPath)) { ShowError("The campus scene is unavailable."); return false; }
+            if (!Application.CanStreamedLevelBeLoaded(campusPath)) { ShowError(AppSettings.Text("campusError")); return false; }
             Begin(campusPath, true, Vector3.zero); return true;
         }
         private void Begin(string path, bool returning, Vector3 focus, string buildingId = null, string roomId = null)
@@ -58,7 +58,7 @@ namespace WayGuide.Core
             var source = Current;
             // Retain the source scene until the destination has a usable view, allowing recovery without reconstructing it.
             if (!returning) yield return source.CameraRig.Approach(focus, approachDuration);
-            loadingText.text = returning ? "Returning to campus…" : "Opening building…";
+            loadingText.text = AppSettings.Text(returning ? "return" : "opening");
             loadingScreen.blocksRaycasts = true;
             yield return Fade(1);
             source.SetVisible(false);
@@ -79,7 +79,7 @@ namespace WayGuide.Core
                 source.SetVisible(true);
                 if (!returning && hasCampusState) source.CameraRig.Restore(campusState);
                 yield return Fade(0); loadingScreen.blocksRaycasts = false; Busy = false;
-                source.SetInteraction(true); ShowError(roomId == null ? "Unable to open the map. Your previous view has been restored." : "Room unavailable. Check the directory and floor binding.");
+                source.SetInteraction(true); ShowError(AppSettings.Text(roomId == null ? "restore" : "roomError"));
                 yield break;
             }
             destination.Bind(this); destination.SetInteraction(false);
@@ -100,6 +100,7 @@ namespace WayGuide.Core
             loadingScreen.alpha = alpha;
         }
         private void ShowError(string message) { LastError = message; errorText.text = message; errorPanel.SetActive(true); }
+        public bool ErrorVisible => errorPanel.activeSelf;
         public void DismissError() => errorPanel.SetActive(false);
     }
 }

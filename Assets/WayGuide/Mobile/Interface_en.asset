@@ -1,0 +1,369 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Interface_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 41d8a87d71345494091b833d2aa311a7, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 6538854400
+    m_Localized: Ground floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6673072128
+    m_Localized: First floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266432
+    m_Localized: Second floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266433
+    m_Localized: Third floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266434
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266435
+    m_Localized: All floors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266436
+    m_Localized: Swipe vertically and select a floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266437
+    m_Localized: "Drag to move \xB7 Pinch to zoom"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266438
+    m_Localized: Building map unavailable. Please try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266439
+    m_Localized: Campus map unavailable.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266440
+    m_Localized: Map unavailable. Previous view restored.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266441
+    m_Localized: Room unavailable. Check the directory.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266442
+    m_Localized: "Opening building\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266443
+    m_Localized: "Returning to campus\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266444
+    m_Localized: Restore all settings, including English?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266445
+    m_Localized: Exit WayGuide?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266446
+    m_Localized: Reset settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266447
+    m_Localized: Exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266448
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266449
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266450
+    m_Localized: Solid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266451
+    m_Localized: Dashed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266452
+    m_Localized: Arrows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266453
+    m_Localized: "Automatic \xB7 Target {0} FPS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266454
+    m_Localized: Choose a walkable corridor or public space.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266455
+    m_Localized: Room entrance unavailable.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266456
+    m_Localized: 'Start  {0}     /     Destination  {1}
+
+      {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266457
+    m_Localized: Use stairs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266458
+    m_Localized: Use elevator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266459
+    m_Localized: "Calculating route\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266460
+    m_Localized: No route found. Try another location.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266461
+    m_Localized: "Elevator unavailable \xB7 stairs required."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266462
+    m_Localized: "Route ready \xB7 Switch floors to follow it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266463
+    m_Localized: Choose your starting point.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266464
+    m_Localized: Start confirmed. Choose a destination.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266465
+    m_Localized: Points confirmed. Tap Navigate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266466
+    m_Localized: Select a floor first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266467
+    m_Localized: Tap a corridor or search for a room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266468
+    m_Localized: Tap a room or use search.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266469
+    m_Localized: "Start here? {0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266470
+    m_Localized: "Go here? {0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266471
+    m_Localized: '{0}  {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266472
+    m_Localized: Drag to adjust
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266473
+    m_Localized: All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266474
+    m_Localized: "{0} \xB7 Indoor map"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266475
+    m_Localized: "{0} \xB7 Map unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266476
+    m_Localized: "{0}  {1} \xB7 {2}\n{3} \xB7 {4}{5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266477
+    m_Localized: Search campus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266478
+    m_Localized: Starting room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266479
+    m_Localized: Destination
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266480
+    m_Localized: Category   /   {0}   +
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266481
+    m_Localized: Enter a name, room code or professor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266482
+    m_Localized: No matches. Try another name or category.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266483
+    m_Localized: "Results: {0} \xB7 Tap for details"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266484
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266485
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266486
+    m_Localized: Clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266487
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266488
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266489
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266490
+    m_Localized: General
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266491
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266492
+    m_Localized: Haptic feedback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266493
+    m_Localized: Map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266494
+    m_Localized: Building labels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266495
+    m_Localized: Room labels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266496
+    m_Localized: Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266497
+    m_Localized: Camera sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266498
+    m_Localized: Navigation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266499
+    m_Localized: Route style
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266500
+    m_Localized: Directional animation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266501
+    m_Localized: Performance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266502
+    m_Localized: Search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266503
+    m_Localized: Campus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266504
+    m_Localized: Reset view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266505
+    m_Localized: Indoor map unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266506
+    m_Localized: Set start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266507
+    m_Localized: Destination
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266508
+    m_Localized: Navigate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266509
+    m_Localized: "Green start \xB7 Orange end \xB7 Blue connection"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266510
+    m_Localized: Stairs A
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266511
+    m_Localized: Stairs B
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266512
+    m_Localized: Choose your language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6677266513
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1909029011456
+    m_Localized: "Choose your language  /  Dilinizi se\xE7in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1909167423488
+    m_Localized: Continue  /  Devam et
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

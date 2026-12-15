@@ -60,7 +60,7 @@ This is a strict requirement:
 
 ## Repository workflow
 
-- Current approved scope is M4 only. Approved M3 baseline is 5d2961eeec7790414ecbd9eef90c5b724e364ab8. Obtain explicit owner approval before M5 or any subsequent milestone.
+- Current approved scope is M5 only. Approved M4 baseline is 46b65450f90312315c272e781e4a3c18e5489c40. Obtain explicit owner approval before M6 or any subsequent milestone.
 - Read Docs/Requirements.md, Docs/Architecture.md, Docs/TechnicalDecisions.md and Docs/DevelopmentLog.md before work.
 - Inspect Git status and existing assets first. Preserve unrelated work and metadata. Never change Unity versions without approval.
 - Use Unity 6000.6.12f1, URP, C#, Android-first portrait and Windows development; all application features must work offline.

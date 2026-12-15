@@ -320,3 +320,15 @@ floors expands through validated connector stop groups until no new level is nee
 logical reachability. Dijkstra and actual same-floor paths remain the final route test. Four
 temporary isolated surfaces and three stair links exercise that distinction in ManagerTests.
 No global agent type is created by the tests. See BuildingManagerGuide.md for the full workflow.
+
+## M5 walkthrough
+
+Start in Assets/WayGuide/Scripts/Core/ApplicationBootstrap.cs. After Bootstrap attaches the campus, UI/MobileMenu.Begin checks whether the person confirmed a language. Picking an option only changes the pending choice. Continue commits it and unlocks the map. The same menu opens over either scene. It disables gestures and map controls while preserving the map, floor, camera and session.
+
+Core/AppSettings.cs is the single reader and writer of preferences. Save raises Changed. UI/ThemeBinding.cs reads the shared palette and font by role. Its text key can use a Unity Localization table entry. Scene-specific data uses the same service to choose metadata. For example, UI/DirectoryPanel.cs asks the existing index for both languages, then formats just the visible rows in the selected language. Selection still requires confirmation. No translated name is used as an ID.
+
+Buildings/BuildingView.Translate relabels the floor selector and world labels without entering a different floor. Campus/SelectableBuilding and Navigation/RoomLocation toggle only TMP text. Navigation/BuildingNavigation updates prompts and endpoint summaries. Navigation/RouteDisplay changes the shader property block on pooled lines. The planner is never called for a language or style change.
+
+Core/FramePolicy.cs counts frames over unscaled time windows. An interruption clears incomplete evidence. A single slow window cannot lower the target. ApplicationBootstrap applies the decision and MobileMenu displays the target, which can differ from measured FPS.
+
+Back uses the Input System Escape key, including Android Back when delivered by Unity. Loading, camera animation and unconfirmed first launch guard the action. Priority is confirmation, settings, transition error, filter list, search, campus message or pending selection, floor to overview, overview to campus, then exit prompt. Only explicit Exit quits a player. The Editor stays open. Android may consume Back first to dismiss its keyboard.
