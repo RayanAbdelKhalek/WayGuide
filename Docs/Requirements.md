@@ -403,3 +403,7 @@ validation, CSV and four-floor rehearsal. M5 and real-building integration await
 ## Approved M5 scope
 
 See Milestone5Brief.md for the authorized bilingual mobile interface, persistent settings, automatic frame-rate fallback and Android smoke-build attempt. No real-building integration, later milestone work or release signing is authorized.
+
+## Approved M5.1 scope
+
+[Milestone51Brief.md](Milestone51Brief.md) authorizes visual and interaction refinement only. The owner must explicitly accept the rendered design before committing or pushing. No M6 work is authorized.

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e8b85d8bcb7a24c8e8e5a02b18557d, type: 3}
+  m_Name: EgitimSarayiRealDirectory
+  m_EditorClassIdentifier: WayGuide.Runtime::WayGuide.Data.BuildingDirectory
+  entries:
+  - stableId: poi-f6a4dae547fb4bdbbd2fcd4cd593c6d5
+    floorId: floor-382d892eb8f24183805db41d45fdad05
+    floorName: Ground Floor
+    displayName: Classroom D01
+    english: Classroom D01
+    turkish: Derslik D01
+    code: ES0-D01
+    category: {fileID: 11400000, guid: 56bde8d2261bb114db738807a4393a1a, type: 2}
+    aliases:
+    - D01
+    - Classroom 01
+    professors: []
+    description: 
+    searchable: 1
+    awaitingPlacement: 0
+  - stableId: poi-98ebfeae7d1649cf86fd3ee29733631a
+    floorId: floor-382d892eb8f24183805db41d45fdad05
+    floorName: Ground Floor
+    displayName: Office 01
+    english: Office 01
+    turkish: Ofisi 01
+    code: ES0-Office01
+    category: {fileID: 11400000, guid: 4bccb42e2d38f65419d27eda2a635b07, type: 2}
+    aliases:
+    - ES0-O01
+    professors: []
+    description: 
+    searchable: 1
+    awaitingPlacement: 0

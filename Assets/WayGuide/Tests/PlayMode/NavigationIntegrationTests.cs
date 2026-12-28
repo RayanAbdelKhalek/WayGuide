@@ -48,6 +48,105 @@ namespace WayGuide.Tests.PlayMode
         private IEnumerator Calculate()
         { navigation.Navigate(); yield return Until(() => navigation.Session.Status != CalculationStatus.Calculating); Assert.That(navigation.Session.Route, Is.Not.Null, navigation.Session.Error); }
         [UnityTest]
+        public IEnumerator UnfinishedLevelAllowsBothDirectionsAndBestRoomEntrance()
+        {
+            // Warm the connector cache before an unrelated floor becomes unavailable.
+            Endpoints(Room(0,0), Room(2,1));
+            yield return Calculate();
+            navigation.Floors[2].Surface.enabled = false;
+            Assert.IsNotNull(navigation.Planner.Validate(), "Whole-building validation remains strict.");
+            var room = Room(0,0);
+            var other = Room(0,1);
+            Assert.Greater(room.Entrances.Length, 1);
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < room.Entrances.Length; i++)
+                if (room.Floor.TryPath(room.EntranceLocal(i), other.EntranceLocal(0), out _, out float length))
+                    best = Mathf.Min(best, length);
+
+            Endpoints(room, other);
+            yield return Calculate();
+            Assert.That(navigation.Session.Route.Cost, Is.EqualTo(best).Within(.01f));
+            Assert.IsTrue(navigation.Session.Route.Nodes.All(node => node.Floor == room.Floor));
+            Endpoints(other, room);
+            yield return Calculate();
+            Assert.That(navigation.Session.Route.Cost, Is.EqualTo(best).Within(.01f));
+        }
+
+        [UnityTest]
+        public IEnumerator ManualStartRoutesWithoutConnectorsOrFinishedUpperFloor()
+        {
+            var ground = navigation.Floors[0];
+            navigation.Floors[1].Surface.enabled = false;
+            foreach (var connector in navigation.Connectors) connector.enabled = false;
+            view.SelectFloor(ground.Floor);
+            navigation.SetOrigin();
+            Assert.IsTrue(navigation.SelectPosition(ground, ground.Floor.PresentationRoot.TransformPoint(Vector3.zero)));
+            navigation.Confirm();
+            navigation.SetDestination();
+            Assert.IsTrue(navigation.SelectRoom(Room(0,1)));
+            navigation.Confirm();
+            yield return Calculate();
+            Assert.IsNull(navigation.Session.Origin.Room);
+            Assert.Greater(navigation.Session.Route.Cost, 0);
+        }
+
+        private static IEnumerator ExpectRejected(RoutePlanner planner, FloorNavigation from, FloorNavigation to, string reason)
+        {
+            string failure = null;
+            int before = planner.PathQueries;
+            yield return planner.Calculate(new NavigationEndpoint(from, Vector3.zero),
+                new NavigationEndpoint(to, Vector3.right), ConnectorKind.Stairs, (route, error) =>
+                {
+                    Assert.IsNull(route);
+                    failure = error;
+                });
+            Assert.That(failure, Does.Contain(reason));
+            Assert.AreEqual(before, planner.PathQueries);
+        }
+
+        [UnityTest]
+        public IEnumerator UnfinishedEndpointFailsInEitherDirectionAndLocally()
+        {
+            var ready = navigation.Floors[0];
+            var unfinished = navigation.Floors[1];
+            unfinished.Surface.enabled = false;
+            yield return ExpectRejected(navigation.Planner, ready, unfinished, "not ready");
+            yield return ExpectRejected(navigation.Planner, unfinished, ready, "not ready");
+            yield return ExpectRejected(navigation.Planner, unfinished, unfinished, "not ready");
+        }
+
+        [UnityTest]
+        public IEnumerator LocalRequestRejectsDuplicateIdentityEvenOnInactiveFloor()
+        {
+            var ground = navigation.Floors[0];
+            var upper = navigation.Floors[1];
+            upper.Surface.enabled = false;
+            var duplicate = Object.Instantiate(upper);
+            try
+            {
+                var planner = new RoutePlanner(new[] {ground, upper, duplicate}, navigation.Connectors);
+                yield return ExpectRejected(planner, ground, ground, "Duplicate floor ID");
+            }
+            finally { Object.Destroy(duplicate.gameObject); }
+        }
+
+        [UnityTest]
+        public IEnumerator LocalRequestRejectsActiveAgentConflictOnAnotherFloor()
+        {
+            navigation.Floors[2].Surface.enabled = false;
+            var extra = new GameObject("Conflicting active query surface");
+            extra.SetActive(false);
+            extra.AddComponent<Unity.AI.Navigation.NavMeshSurface>().agentTypeID = navigation.Floors[1].Filter.agentTypeID;
+            extra.SetActive(true);
+            try
+            {
+                var ground = navigation.Floors[0];
+                yield return ExpectRejected(navigation.Planner, ground, ground, "shares this floor");
+            }
+            finally { Object.Destroy(extra); }
+        }
+
+        [UnityTest]
         public IEnumerator BakedFloorsPathsRoomsAndFloorIsolationAreReal()
         {
             Assert.That(navigation.Floors.Length, Is.EqualTo(3)); Assert.That(navigation.Rooms.Length, Is.EqualTo(15));

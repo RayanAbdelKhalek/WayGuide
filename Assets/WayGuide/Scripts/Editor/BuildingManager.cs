@@ -252,7 +252,7 @@ namespace WayGuide.Editor
                 Locate(ReplaceModel(fdata,model));
             if (Button("Frame model")) Locate(new SerializedObject(fdata).FindProperty("modelRoot").objectReferenceValue);
             if (Button("Inspect fixed root and surface")) Locate(fdata.NavigationRoot);
-            Fields(floor,"surface","snappingTolerance","localQueryBounds");
+            QueryBoundsControls();
             if (floor.Surface)
             {
                 var surface = floor.Surface;

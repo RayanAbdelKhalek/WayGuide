@@ -258,3 +258,19 @@ the limits of batch verification. No real geometry integration, M5 work or relea
 Implemented Milestone5Brief.md on approved M4 commit 46b6545. Authored the editable mobile UI and Inter theme, bilingual tables and translation editor. Added settings, first-run language confirmation, label and sensitivity controls, route style integration, Back handling, Android haptics and sustained-performance fallback. No new dependencies or M6 work.
 
 All 75 EditMode and 31 PlayMode cases passed in the three-scene project. The working project passed 31 PlayMode cases and has one known EditMode mismatch with the owner's fourth enabled scene. Kept the original test and local scene list. See Testing.md for the initial failures, final evidence, 13 local captures and Honor X8a checklist. Development APK succeeded with four warnings and no errors. No device performance, keyboard, insets or vibration claims. Preserved local Android compression, Addressables configuration, build settings and Building.unity outside the M5 commit.
+
+## M5.1 · Interface ready for visual review
+
+Audited 6db86fe and captured M5 before editing. Revised the saved map controls, navigation, search, settings and dialogs. Added Material Symbols Rounded and a measured map content area with projected scroll limits. Kept 3D assets, routing and performance policy unchanged. All 86 EditMode and 32 PlayMode tests passed using the configurations in Testing.md. Reviewed 30 new renders and assembled five comparisons under Logs/M51. Development APK succeeded with five warnings. Device testing remains outstanding. The owner’s Android profile, Addressables configuration, fourth scene and build settings are outside this work. No M5.1 commit or push pending the owner's explicit visual approval. No M6 work.
+
+### 2026-12-26 — M5.1 final visual corrections pending owner review
+
+Replaced the status-label markup with saved destination fields in Campus and Building_Prototype. Removed the populated result count, tightened the list inset and collapsed absent preview details. Checked interface translations for markup and reviewed the intentional rich text in the floor header against the renders. Adjusted MapCamera initial horizontal fit for the asymmetric rail. Retained the overview spacing after checking both extremes. Updated MapInterfaceTests and the configuration, code, UI design and testing guides. Unity passed 119 tests. No staging, commit, push or M6 work.
+
+### M5.1 selector correction
+
+Moved selection styling after control activation to prevent initial theme setup from replacing the highlight. Bound generated entries by stable floor ID and refreshed after rebuild. Preserved existing styling and camera behavior. All 120 tests passed. Awaiting owner approval.
+
+### Approved same-floor navigation correction
+
+Added request-specific readiness checks and development-only failure reporting. A ready floor can route independently while another registered floor is unfinished. Kept strict building validation and full graph routing for completed buildings. Added five PlayMode regressions. Confirmed all three reported routes in a separate copy of Eğitim Sarayı without configuring the first floor. Awaiting owner verification.

@@ -52,6 +52,6 @@ Target a functional prototype by December 10, feature freeze by December 12 and 
 Treat these dates as development targets, not permission to skip verification or architectural requirements.
 
 
-Current authorization: M5 only. The approved M4 baseline is 46b6545.
+Current authorization: M5.1 only. M5 baseline is 6db86fe.
 M1 implements campus/building exploration, not navigation or a complete POI directory.
-M2.1 refines camera rotation, wheel zoom, code readability and documentation. M3 implements offline directory search. M4 adds the Building Manager and authoring tools. M5 adds mobile layout, settings, localization and automatic frame-rate fallback. Stop after M5 pending explicit M6 approval. Successfully verified milestone commits are now authorized to push to configured main without force or history rewrites.
+M2.1 refines camera rotation, wheel zoom, code readability and documentation. M3 implements offline directory search. M4 adds the Building Manager and authoring tools. M5 adds mobile layout, settings, localization and automatic frame-rate fallback. M5.1 refines the mobile interface and map visibility. Wait for explicit owner visual approval before committing or pushing M5.1. M6 requires separate approval. Successfully verified milestone commits are now authorized to push to configured main without force or history rewrites.

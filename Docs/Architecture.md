@@ -273,3 +273,9 @@ preserves the separation of visual and fixed navigation roots. See BuildingManag
 Bootstrap/Application owns AppSettings and MobileMenu alongside SceneFlow. One loaded owner reads PlayerPrefs before content loads. Two Unity Localization Locale and StringTable pairs share one key asset and are directly serialized on AppSettings. No network, runtime Addressables initialization, scene reload or cloud service is needed. The current locale is local to WayGuide. The package's global selected locale is left alone.
 
 Bootstrap/PersistentUI owns the saved language, settings, confirmation, loading and error views. CampusUI and BuildingUI keep their own map controls under SafeArea. The original additive transition, camera, fixed navigation roots and floor isolation remain authoritative. ThemeBinding applies a MobileTheme once and observes text changes only when a translation key is bound. Data-dependent rows, badges and floor entries use saved prefabs. Settings events update live labels, status and material properties independently of route planning.
+
+## M5.1 presentation
+
+MapContentArea measures the SafeArea, header, visible sheet, overview directions pill and active rail. BuildingView samples it after layout changes. OverviewLayout updates limits using the existing projected bounds. The full camera viewport, screen rays, floor-local coordinates and NavMesh isolation remain unchanged. MapCamera consults available space on explicit framing. No auto-framing occurs on route calculation.
+
+BuildingNavigation continues to own the session and planner. UI/NavigationSheet presents it, with a separate unconfirmed room preview. UI/BottomSheet owns snapping and height. SheetHandle captures a pointer, while the body ScrollRect handles overflow. UI/FloorRail caps the selector height. DirectoryPanel keeps pooled rows, independent bilingual indexing and explicit result confirmation. See UIDesignGuide.md for the hierarchy.

@@ -169,7 +169,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6677266467
-    m_Localized: Tap a corridor or search for a room.
+    m_Localized: Tap a point or search for a room
     m_Metadata:
       m_Items: []
   - m_Id: 6677266468
@@ -193,19 +193,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6677266473
-    m_Localized: All
+    m_Localized: All categories
     m_Metadata:
       m_Items: []
   - m_Id: 6677266474
-    m_Localized: "{0} \xB7 Indoor map"
+    m_Localized: '{0}
+
+      Indoor map'
     m_Metadata:
       m_Items: []
   - m_Id: 6677266475
-    m_Localized: "{0} \xB7 Map unavailable"
+    m_Localized: '{0}
+
+      Indoor map unavailable'
     m_Metadata:
       m_Items: []
   - m_Id: 6677266476
-    m_Localized: "{0}  {1} \xB7 {2}\n{3} \xB7 {4}{5}"
+    m_Localized: "{1}\n{0}  \xB7  {4}  \xB7  {3}{5}"
     m_Metadata:
       m_Items: []
   - m_Id: 6677266477
@@ -221,19 +225,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6677266480
-    m_Localized: Category   /   {0}   +
+    m_Localized: '{0}'
     m_Metadata:
       m_Items: []
   - m_Id: 6677266481
-    m_Localized: Enter a name, room code or professor
+    m_Localized: Search by room, code or professor
     m_Metadata:
       m_Items: []
   - m_Id: 6677266482
-    m_Localized: No matches. Try another name or category.
+    m_Localized: No matches. Try another search.
     m_Metadata:
       m_Items: []
   - m_Id: 6677266483
-    m_Localized: "Results: {0} \xB7 Tap for details"
+    m_Localized: "Results  \xB7  {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6677266484
@@ -325,7 +329,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6677266506
-    m_Localized: Set start
+    m_Localized: Starting point
     m_Metadata:
       m_Items: []
   - m_Id: 6677266507
@@ -357,11 +361,47 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1909029011456
-    m_Localized: "Choose your language  /  Dilinizi se\xE7in"
+    m_Localized: "Choose your language\nDilinizi se\xE7in"
     m_Metadata:
       m_Items: []
   - m_Id: 1909167423488
-    m_Localized: Continue  /  Devam et
+    m_Localized: Continue   /   Devam et
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095293108224
+    m_Localized: Directions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828480
+    m_Localized: Route unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828481
+    m_Localized: Route ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828482
+    m_Localized: "Route ready \xB7 stairs required"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828483
+    m_Localized: "{0}   \u2014   {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828484
+    m_Localized: Use as destination
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828485
+    m_Localized: Elevator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4236391567261696
+    m_Localized: Set destination
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4236391676313600
+    m_Localized: Set start
     m_Metadata:
       m_Items: []
   references:

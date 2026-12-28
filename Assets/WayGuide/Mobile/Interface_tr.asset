@@ -167,7 +167,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6677266467
-    m_Localized: "Koridora dokunun veya oda aray\u0131n."
+    m_Localized: "Nokta se\xE7in veya oda aray\u0131n"
     m_Metadata:
       m_Items: []
   - m_Id: 6677266468
@@ -191,19 +191,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6677266473
-    m_Localized: "T\xFCm\xFC"
+    m_Localized: "T\xFCm kategoriler"
     m_Metadata:
       m_Items: []
   - m_Id: 6677266474
-    m_Localized: "{0} \xB7 \u0130\xE7 mek\xE2n haritas\u0131"
+    m_Localized: "{0}\n\u0130\xE7 mek\xE2n haritas\u0131"
     m_Metadata:
       m_Items: []
   - m_Id: 6677266475
-    m_Localized: "{0} \xB7 Harita yok"
+    m_Localized: "{0}\n\u0130\xE7 mek\xE2n haritas\u0131 yok"
     m_Metadata:
       m_Items: []
   - m_Id: 6677266476
-    m_Localized: "{0}  {1} \xB7 {2}\n{3} \xB7 {4}{5}"
+    m_Localized: "{1}\n{0}  \xB7  {4}  \xB7  {3}{5}"
     m_Metadata:
       m_Items: []
   - m_Id: 6677266477
@@ -219,19 +219,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6677266480
-    m_Localized: Kategori   /   {0}   +
+    m_Localized: '{0}'
     m_Metadata:
       m_Items: []
   - m_Id: 6677266481
-    m_Localized: "Ad, oda kodu veya \xF6\u011Fretim \xFCyesi girin"
+    m_Localized: "Oda, kod veya \xF6\u011Fretim \xFCyesi aray\u0131n"
     m_Metadata:
       m_Items: []
   - m_Id: 6677266482
-    m_Localized: "Sonu\xE7 yok. Farkl\u0131 bir ad veya kategori deneyin."
+    m_Localized: "Sonu\xE7 yok. Ba\u015Fka bir arama deneyin."
     m_Metadata:
       m_Items: []
   - m_Id: 6677266483
-    m_Localized: "Sonu\xE7 say\u0131s\u0131: {0} \xB7 Ayr\u0131nt\u0131lar i\xE7in dokunun"
+    m_Localized: "Sonu\xE7lar  \xB7  {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6677266484
@@ -355,11 +355,47 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1909029011456
-    m_Localized: "Choose your language  /  Dilinizi se\xE7in"
+    m_Localized: "Choose your language\nDilinizi se\xE7in"
     m_Metadata:
       m_Items: []
   - m_Id: 1909167423488
-    m_Localized: Continue  /  Devam et
+    m_Localized: Continue   /   Devam et
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095293108224
+    m_Localized: Yol tarifi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828480
+    m_Localized: "Rota bulunamad\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828481
+    m_Localized: "Rota haz\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828482
+    m_Localized: "Merdiven kullan\u0131n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828483
+    m_Localized: "{0}   \u2014   {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828484
+    m_Localized: "Hedef olarak se\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828485
+    m_Localized: "Asans\xF6r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4236391567261696
+    m_Localized: "Hedef se\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4236391676313600
+    m_Localized: "Ba\u015Flang\u0131\xE7 se\xE7"
     m_Metadata:
       m_Items: []
   references:

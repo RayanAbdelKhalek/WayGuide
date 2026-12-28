@@ -61,6 +61,10 @@ namespace WayGuide.Camera
         public static Vector3 ClampFocus(Vector3 point, Rect limits) => new Vector3(
             Mathf.Clamp(point.x, limits.xMin, limits.xMax), point.y, Mathf.Clamp(point.z, limits.yMin, limits.yMax));
 
+        [SerializeField] private UI.MapContentArea mapArea;
+        [SerializeField, Range(.7f, 1f), Tooltip("Fraction of usable width targeted on individual floor entry and reset. Vertical clearance and distance limits still apply.")]
+        private float individualFloorFill = .95f;
+
         private void Awake() => FrameConfiguredBounds();
         public void FrameConfiguredBounds() => Frame(contentBounds);
         public void Frame(Bounds bounds)
@@ -68,14 +72,32 @@ namespace WayGuide.Camera
             viewCamera.fieldOfView = 45;
             viewCamera.transform.rotation = Quaternion.Euler(viewingAngle, defaultYaw, 0);
             float tangent = Mathf.Tan(viewCamera.fieldOfView * Mathf.Deg2Rad * .5f);
+            // Only initial framing uses UI clearance. Keep the actual viewport and pointer rays intact.
+            // During Awake the CanvasScaler may still have the raw pixel size of a small Editor window.
+            Rect area = mapArea && mapArea.Scaled
+                ? mapArea.Visible : new Rect(0,0,1,1);
+            float horizontal = Mathf.Clamp(2 * Mathf.Min(area.xMax-.5f,.5f-area.xMin),.5f,.8f);
+            // The floor rail occupies only the right edge. Aim at the remaining strip's
+            // midpoint instead of reserving an identical empty strip on the left.
+            float centerSlope = 0;
+            if (RotationEnabled && mapArea && mapArea.rail && mapArea.rail.gameObject.activeInHierarchy)
+            {
+                horizontal = area.width * individualFloorFill;
+                centerSlope = (2 * area.center.x - 1) * tangent * viewCamera.aspect;
+            }
+            float vertical = Mathf.Clamp(2 * Mathf.Min(area.yMax-.5f,.5f-area.yMin),.25f,.72f);
             float distance = minimumDistance;
             for (int i = 0; i < 8; i++)
             {
                 Vector3 p = Quaternion.Inverse(viewCamera.transform.rotation) * (BoundsCorner(bounds, i) - bounds.center);
-                distance = Mathf.Max(distance, Mathf.Abs(p.x) / (tangent * viewCamera.aspect * .8f) - p.z,
-                    Mathf.Abs(p.y) / (tangent * .72f) - p.z);
+                distance = Mathf.Max(distance, Mathf.Abs(p.x - centerSlope * p.z) / (tangent * viewCamera.aspect * horizontal) - p.z,
+                    Mathf.Abs(p.y) / (tangent * vertical) - p.z);
             }
-            home = new CameraState(bounds.center, Mathf.Clamp(distance, minimumDistance, maximumDistance), defaultYaw);
+            distance = Mathf.Clamp(distance, minimumDistance, maximumDistance);
+            // Shift parallel to the floor. The depth term above accounts for perspective
+            // at each corner without changing the projection matrix or gesture rays.
+            Vector3 focus = bounds.center - viewCamera.transform.right * (distance * centerSlope);
+            home = new CameraState(focus, distance, defaultYaw);
             Restore(home);
         }
         public static Vector3 BoundsCorner(Bounds bounds, int index) => bounds.center + Vector3.Scale(bounds.extents,
@@ -152,7 +174,13 @@ namespace WayGuide.Camera
             current.yaw = Mathf.Repeat(Mathf.LerpAngle(current.yaw, desired.yaw, orbitBlend), 360);
             Apply();
         }
-        public IEnumerator ResetView() { yield return Animate(home, resetDuration); }
+        public IEnumerator ResetView()
+        {
+            var before = current;
+            FrameConfiguredBounds();
+            Restore(before);
+            yield return Animate(home, resetDuration);
+        }
         public IEnumerator Approach(Vector3 focus, float duration)
         { yield return Animate(new CameraState(focus, Mathf.Max(minimumDistance, current.distance * .65f), current.yaw), duration); }
         private IEnumerator Animate(CameraState target, float duration)

@@ -36,7 +36,9 @@ namespace WayGuide.Buildings
             for (int f = 1; f < bounds.Length; f++) result.Offsets[f] = result.Offsets[f - 1] + bounds[f - 1].size.magnitude;
             for (int pass = 0; pass < 100; pass++)
             {
-                result.CalculateLimits();
+                // Design for the largest scroll range. A raised lower boundary increases
+                // the downward travel. All smaller sheet states stay inside this envelope.
+                result.CalculateLimits(.5f,.78f);
                 bool changed = false;
                 for (int f = 1; f < bounds.Length; f++)
                 {
@@ -47,17 +49,18 @@ namespace WayGuide.Buildings
                     for (int j = f; j < bounds.Length; j++) result.Offsets[j] += shift;
                     changed = true;
                 }
-                if (!changed) { result.CalculateLimits(); return result; }
+                if (!changed) { result.CalculateLimits(.16f,.78f); return result; }
             }
             throw new InvalidOperationException("Floor overview spacing did not converge; inspect bounds and spacing.");
         }
-        private void CalculateLimits()
+        /// <summary>Invert the viewport projection at each corner. No floor transforms or mesh queries are needed.</summary>
+        public void CalculateLimits(float lower, float upper)
         {
             float bottom = float.PositiveInfinity, top = float.NegativeInfinity;
             for (int f = 0; f < Corners.Length; f++) foreach (var p in Corners[f])
             {
-                bottom = Mathf.Min(bottom, p.y + Offsets[f] + .68f * (Distance + p.z) * tangent);
-                top = Mathf.Max(top, p.y + Offsets[f] - .56f * (Distance + p.z) * tangent);
+                bottom = Mathf.Min(bottom, p.y + Offsets[f] - (2 * lower - 1) * (Distance + p.z) * tangent);
+                top = Mathf.Max(top, p.y + Offsets[f] - (2 * upper - 1) * (Distance + p.z) * tangent);
             }
             MinScroll = Mathf.Min(bottom, top); MaxScroll = Mathf.Max(bottom, top);
             if (top < bottom) MinScroll = MaxScroll = (top + bottom) * .5f;

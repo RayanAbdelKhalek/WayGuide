@@ -2,8 +2,6 @@ using WayGuide.Core;
 using static WayGuide.Core.AppSettings;
 using System.Collections;
 using UnityEngine;
-using TMPro;
-using UnityEngine.UI;
 using WayGuide.Buildings;
 
 namespace WayGuide.Navigation
@@ -17,13 +15,7 @@ namespace WayGuide.Navigation
         [SerializeField] private NavigationConnector[] connectors;
         [SerializeField] private RoomLocation[] rooms;
         [SerializeField] private RouteDisplay display;
-        [Header("Saved Canvas bindings")]
-        [SerializeField] private TMP_Text status, preferenceLabel, styleLabel, animationLabel;
-        [SerializeField] private Button originButton, destinationButton, clearButton, confirm, cancel, navigate, preference;
-        [Header("Navigation panel in Canvas units")]
-        [SerializeField, Min(170)] private float singleRowHeight = 198;
-        [SerializeField, Min(240)] private float expandedHeight = 272;
-        [SerializeField, Min(0)] private float bottomMargin = 17;
+        public UI.NavigationSheet presentation;
         [Header("World selection")]
         [SerializeField] private LayerMask selectionLayers;
         [SerializeField, Min(1)] private float markerGrabPixels = 32;
@@ -101,7 +93,7 @@ namespace WayGuide.Navigation
             view.Gestures.Tapped -= Tap; view.Gestures.Pressed -= Press;
             view.Gestures.PointerEnded -= EndPointer; view.Gestures.Dragged -= Drag; view.ModeChanged -= ModeChanged;
             if (Current) Current.Changed -= Preferences;
-            Session.Clear(); Session.Changed -= Refresh;
+            Session.Changed -= Refresh; Session.Clear();
         }
         private void ModeChanged()
         {
@@ -135,29 +127,41 @@ namespace WayGuide.Navigation
             // Endpoint edits advance the revision so an obsolete asynchronous result cannot reappear.
             yield return null; // Present the calculating state before native queries.
             yield return Planner.Calculate(Session.Origin, Session.Destination, Session.Preference, (route, error) =>
-            { if (Session.Revision == revision) { Session.Finish(route, error); if (route != null) Feedback.Confirm(); } });
+            {
+                if (Session.Revision != revision) return;
+                Session.Finish(route, error);
+                if (route != null) Feedback.Confirm();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                else Debug.LogWarning($"WayGuide route failed: {error}", this);
+#endif
+            });
             calculation = null;
         }
         public bool SelectPosition(FloorNavigation floor, Vector3 visualWorld)
         {
             if (view.IsOverview || Session.Mode != SelectionMode.Origin || floor.Floor != view.SelectedFloor) return false;
-            if (!floor.TrySample(floor.VisualToLocal(visualWorld), out var local)) { status.text = Text("walk"); return false; }
+            if (!floor.TrySample(floor.VisualToLocal(visualWorld), out var local)) { presentation.detail.text = Text("walk"); return false; }
             Session.SetPending(new NavigationEndpoint(floor, local)); return true;
         }
         public bool SelectRoom(RoomLocation room)
         {
             if (room && room.Metadata?.awaitingPlacement == true) return false;
             if (view.IsOverview || room == null || room.Floor == null || room.Floor.Floor != view.SelectedFloor || Session.Mode == SelectionMode.None) return false;
-            if (room.Entrances == null) { status.text = Text("entrance"); return false; }
+            if (room.Entrances == null) { presentation.detail.text = Text("entrance"); return false; }
             for (int i = 0; i < room.Entrances.Length; i++) if (room.Entrances[i] != null && room.Floor.TrySample(room.EntranceLocal(i), out var local))
             { Session.SetPending(new NavigationEndpoint(room.Floor, local, room)); return true; }
-            status.text = Text("entrance"); return false;
+            presentation.detail.text = Text("entrance"); return false;
         }
         private void Tap(Vector2 screen)
         {
-            if (view.IsOverview || Session.Mode == SelectionMode.None) return;
+            if (view.IsOverview) return;
             if (!Physics.Raycast(view.CameraRig.Camera.ScreenPointToRay(screen), out var hit, 1000, selectionLayers)) return;
-            foreach (var room in rooms) if (room.Owns(hit.collider)) { SelectRoom(room); return; }
+            foreach (var room in rooms) if (room.Owns(hit.collider))
+                {
+                    if (Session.Mode != SelectionMode.None) SelectRoom(room);
+                    else if (room.Metadata != null && !room.Metadata.awaitingPlacement) presentation.Inspect(room);
+                    return;
+                }
             if (Session.Mode == SelectionMode.Origin)
                 foreach (var floor in floors) if (floor.Floor == view.SelectedFloor) { SelectPosition(floor, hit.point); return; }
         }
@@ -183,48 +187,6 @@ namespace WayGuide.Navigation
             display.Refresh(Session);
             RefreshControls();
         }
-        private void RefreshControls()
-        {
-            bool editing = Session.Mode != SelectionMode.None;
-            originButton.gameObject.SetActive(!editing);
-            destinationButton.gameObject.SetActive(!editing);
-            confirm.gameObject.SetActive(editing);
-            confirm.interactable = Session.Pending != null;
-            cancel.gameObject.SetActive(editing);
-            clearButton.gameObject.SetActive(!editing && (Session.Origin != null || Session.Destination != null));
-            navigate.gameObject.SetActive(!editing && Session.Origin != null && Session.Destination != null);
-            navigate.interactable = Session.CanNavigate;
-            preference.gameObject.SetActive(navigate.gameObject.activeSelf && Planner.HasElevator && Session.Origin.Floor != Session.Destination.Floor);
-            preferenceLabel.text = Text(Session.Preference == ConnectorKind.Stairs ? "stairs" : "lift");
-            // Collapse the second action row until both endpoints are confirmed.
-            bool expanded = navigate.gameObject.activeSelf;
-            var panel = (RectTransform)status.transform.parent;
-            float compactHeight = expanded ? expandedHeight : singleRowHeight;
-            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,compactHeight);
-            panel.anchoredPosition = new Vector2(0, bottomMargin + compactHeight * .5f);
-            status.text = Text("summary",Endpoint(Session.Origin),Endpoint(Session.Destination),Instruction());
-            if (Current) status.color = Session.Error != null ? Current.theme.error :
-                Session.Route != null ? Current.theme.success : Current.theme.ink;
-        }
-
-        private static string Endpoint(NavigationEndpoint point)
-        {
-            if (point == null) return "—";
-            return point.Room ? point.Room.Metadata.code : AppSettings.Floor(point.Floor.Floor.DisplayName);
-        }
-
-        private string Instruction()
-        {
-            if (Session.Status == CalculationStatus.Calculating) return Text("calculating");
-            if (Session.Error != null) return Text("routeError");
-            if (Session.Route != null) return Text(Session.Route.StairFallback ? "fallback" : "ready");
-            if (Session.Mode == SelectionMode.None)
-                return Text(Session.Origin == null ? "startPrompt" : Session.Destination == null ? "endPrompt" : "goPrompt");
-            bool origin = Session.Mode == SelectionMode.Origin;
-            if (Session.Pending == null) return Text(view.IsOverview ? "pickFloor" : origin ? "tapStart" : "tapEnd");
-            var point = Session.Pending;
-            return Text(origin ? "confirmStart" : "confirmEnd",point.Room ?
-                Text("room",Endpoint(point),RoomName(point.Room.Metadata)) : Text("drag"),AppSettings.Floor(point.Floor.Floor.DisplayName));
-        }
+        private void RefreshControls() => presentation.Present();
     }
 }

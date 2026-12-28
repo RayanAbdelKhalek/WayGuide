@@ -84,6 +84,23 @@ Rebake after modifying source geometry, clearance, agent, voxel settings or walk
 Moving visual geometry alone requires alignment review. Caption, code, professor, alias and
 category edits need no bake. Moving an entrance or approach on the same mesh needs validation.
 
+### Local Query Bounds
+
+Open **Tools → WayGuide → Building Manager → Floors** and choose **Current floor**.
+Below **Local Query Bounds**, enable **Show Query Bounds** to see a cyan box, floor name
+and dimensions in Scene View. The box follows the fixed navigation root. Edit Center or Size
+to adjust it manually. A valid baked entrance outside this box can still fail validation.
+
+Set **Padding per side (m)** in local X/Y/Z (defaults 0.5, 2, 0.5). Click **Recalculate
+Query Bounds** for this floor or **Recalculate All Floors** for the selected building.
+Review each proposed Center and Size and any skipped floors. **Cancel** leaves values alone.
+**Apply** replaces only eligible bounds, including any previous manual margins. Undo or Redo
+the batch as one edit. Save the scene yourself after review. Neither command bakes.
+
+**Validate floor** flags outlying source colliders without editing them. Locate the collider
+and check whether it belongs in the bake before expanding the box. Mesh envelopes can include
+empty space. Check entrances and stair approaches separately.
+
 ## Rooms & POIs
 
 Filter by floor, category, searchable status, validation flags or text including professor,

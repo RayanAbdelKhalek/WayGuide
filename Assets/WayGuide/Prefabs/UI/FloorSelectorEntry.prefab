@@ -40,7 +40,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 76}
+  m_SizeDelta: {x: 84, y: 84}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4374656636937886182
 CanvasRenderer:
@@ -70,7 +70,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 21300000, guid: 8280d2877a1014f4389d4d66ab2268e6, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -102,12 +102,12 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.3764706, g: 0.08235294, b: 0.18039216, a: 1}
+    m_HighlightedColor: {r: 0.97, g: 0.97, b: 0.98, a: 1}
+    m_PressedColor: {r: 1, g: 0.87058824, b: 0.9019608, a: 1}
     m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
     m_DisabledColor: {r: 0.65, g: 0.65, b: 0.65, a: 0.55}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.08
+    m_FadeDuration: 0.1
   m_SpriteState:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
@@ -140,7 +140,7 @@ MonoBehaviour:
   m_MinWidth: -1
   m_MinHeight: -1
   m_PreferredWidth: -1
-  m_PreferredHeight: 76
+  m_PreferredHeight: 84
   m_FlexibleWidth: -1
   m_FlexibleHeight: -1
   m_LayoutPriority: 1
@@ -173,6 +173,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 150f40ffea0fb314b92c7f31cef8a1d4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: WayGuide.Runtime::WayGuide.UI.ThemeBinding
+  shape: 2
   role: 4
   key: 
   theme: {fileID: 11400000, guid: 7118c4d294350cf468ebdf6cae6b2266, type: 2}
@@ -244,8 +245,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Floor
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 5b900882e2a90df4c85b1f47941937b2, type: 2}
-  m_sharedMaterial: {fileID: 8189825880457210242, guid: 5b900882e2a90df4c85b1f47941937b2, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 138f38e64061ca2448d9b3c1bdec2e77, type: 2}
+  m_sharedMaterial: {fileID: 1441519830345803689, guid: 138f38e64061ca2448d9b3c1bdec2e77, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -269,12 +270,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 25
+  m_fontSize: 28
   m_fontSizeBase: 25
   m_fontWeight: 400
   m_enableAutoSizing: 1
   m_fontSizeMin: 20
-  m_fontSizeMax: 25
+  m_fontSizeMax: 28
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -326,6 +327,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 150f40ffea0fb314b92c7f31cef8a1d4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: WayGuide.Runtime::WayGuide.UI.ThemeBinding
-  role: 0
+  shape: 2
+  role: 18
   key: 
   theme: {fileID: 11400000, guid: 7118c4d294350cf468ebdf6cae6b2266, type: 2}

@@ -28,6 +28,8 @@ namespace WayGuide.Buildings
         private OverviewLayout layout;
         private float scroll, scrollVelocity, aspect;
         private bool ready;
+        [SerializeField] private MapContentArea mapArea;
+        private Rect visible;
         [Header("Navigation input ownership")]
         [SerializeField] private WayGuide.Navigation.BuildingNavigation navigation;
         public event Action ModeChanged;
@@ -40,29 +42,51 @@ namespace WayGuide.Buildings
         private void Start()
         {
             Array.Sort(floors, (a, b) => a.Level.CompareTo(b.Level));
-            entries = new FloorSelectorEntry[floors.Length];
-            for (int i = floors.Length - 1; i >= 0; i--)
-            {
-                var floor = floors[i]; floor.Initialize();
-                entries[i] = Instantiate(selectorPrefab, selectorContent);
-                entries[i].Bind(floor.DisplayName, () => SelectFloor(floor));
-            }
+            foreach (var floor in floors) floor.Initialize();
+            RebuildSelector();
             ready = true;
             if (AppSettings.Current) AppSettings.Current.Changed += Translate;
             EnterOverview();
         }
+        /// <summary>Replace generated buttons without changing the active floor or camera.</summary>
+        public void RebuildSelector()
+        {
+            if (entries != null)
+                foreach (var entry in entries)
+                {
+                    if (!entry) continue;
+                    entry.gameObject.SetActive(false);
+                    Destroy(entry.gameObject);
+                }
+
+            entries = new FloorSelectorEntry[floors.Length];
+            for (int i = floors.Length - 1; i >= 0; i--)
+            {
+                var floor = floors[i];
+                entries[i] = Instantiate(selectorPrefab, selectorContent);
+                entries[i].Bind(floor.Id, floor.Level.ToString(), () => SelectFloor(floor));
+            }
+            RefreshSelection();
+        }
+
+        private void RefreshSelection()
+        {
+            // The first activation runs ThemeBinding.Awake on both the image and label.
+            // Apply the active colors after that initialization has finished.
+            foreach (var entry in entries)
+                entry.SetSelected(SelectedFloor != null && entry.FloorId == SelectedFloor.Id);
+        }
+
         private void OnDestroy() { if (AppSettings.Current) AppSettings.Current.Changed -= Translate; }
         private void Translate()
         {
-            title.text = AppSettings.Text("title",AppSettings.Building(definition),
-                IsOverview ? AppSettings.Text("allFloors") : AppSettings.Floor(SelectedFloor.DisplayName));
-            hint.gameObject.SetActive(IsOverview);
-            hint.text = AppSettings.Text(IsOverview ? "overviewHint" : "pan");
+            title.text = IsOverview ? AppSettings.Building(definition) :
+                AppSettings.Building(definition) + "\n<size=82%><font-weight=400>" + AppSettings.Floor(SelectedFloor.DisplayName) + "</font-weight></size>";
             for (int i = 0; i < floors.Length; i++)
             {
                 var floor = floors[i];
                 var caption = AppSettings.Floor(floor.DisplayName);
-                entries[i].Bind(caption, () => SelectFloor(floor));
+                entries[i].Caption(floor.Level.ToString());
                 floor.LabelAnchor.GetComponentInChildren<TMP_Text>(true).text = caption;
             }
         }
@@ -88,6 +112,7 @@ namespace WayGuide.Buildings
         private void EnterOverview()
         {
             IsOverview = true; SelectedFloor = null; individualControls.SetActive(false);
+            RefreshSelection();
             Translate();
             cameraRig.RotationEnabled = false;
             cameraRig.MovementEnabled = false; cameraRig.StopMotion(); gestures.Cancel(); scrollVelocity = 0;
@@ -111,8 +136,28 @@ namespace WayGuide.Buildings
             layout = OverviewLayout.Calculate(bounds, camera.transform.rotation, aspect, camera.fieldOfView, floorGap);
             for (int i = 0; i < floors.Length; i++)
                 floors[i].PresentationRoot.position += camera.transform.up * layout.Offsets[i] - bounds[i].center;
+            visible = default;
+            FitOverview();
             scroll = layout.MaxScroll; ApplyOverviewCamera();
         }
+        // Keep a pinned end visible through every drag frame. Intermediate scroll positions
+        // stay in world units unless the newly exposed space would leave an empty edge.
+        private void FitOverview()
+        {
+            if (!mapArea) return;
+            Rect next = mapArea.Visible;
+            if (next == visible) return;
+            bool bottom = Mathf.Approximately(scroll,layout.MinScroll);
+            bool top = Mathf.Approximately(scroll,layout.MaxScroll);
+            visible = next;
+            layout.CalculateLimits(next.yMin,next.yMax);
+            SetScroll(top ? layout.MaxScroll : bottom ? layout.MinScroll : scroll);
+        }
+        private void LateUpdate()
+        {
+            if (ready && IsOverview) FitOverview();
+        }
+
         public void SelectFloor(FloorPresentation floor)
         {
             if (!ready || (Flow != null && Flow.Busy) || Array.IndexOf(floors, floor) < 0) return;
@@ -120,11 +165,15 @@ namespace WayGuide.Buildings
             for (int i = 0; i < floors.Length; i++)
             {
                 floors[i].RestorePresentation(); floors[i].PresentationRoot.gameObject.SetActive(floors[i] == floor);
-                floors[i].LabelAnchor.gameObject.SetActive(false); entries[i].SetSelected(floors[i] == floor);
+                floors[i].LabelAnchor.gameObject.SetActive(false);
             }
-            individualControls.SetActive(true); Translate();
+            individualControls.SetActive(true);
+            RefreshSelection();
+            Translate();
             cameraRig.RotationEnabled = true;
-            cameraRig.MovementEnabled = true; cameraRig.Frame(floor.WorldBounds);
+            cameraRig.MovementEnabled = true;
+            aspect = cameraRig.Camera.aspect;
+            cameraRig.Frame(floor.WorldBounds);
             ModeChanged?.Invoke();
         }
         private void Drag(Vector2 from, Vector2 to)
@@ -156,7 +205,7 @@ namespace WayGuide.Buildings
             base.Update(); if (!ready) return;
             if (Mathf.Abs(aspect - cameraRig.Camera.aspect) > .001f)
             { if (IsOverview) RebuildOverview(); else { aspect = cameraRig.Camera.aspect; cameraRig.Frame(SelectedFloor.WorldBounds); } }
-            if (!IsOverview || !gestures.enabled || gestures.Interacting) return;
+            if (!IsOverview || !gestures.enabled || gestures.Interacting || gestures.SheetDragging) return;
             if (scrollInertia <= 0) { scrollVelocity = 0; return; }
             float decay = Mathf.Exp(-scrollInertia * Time.unscaledDeltaTime);
             SetScroll(scroll + scrollVelocity * (1 - decay) / scrollInertia); scrollVelocity *= decay;

@@ -167,3 +167,9 @@ objects. Validation only inspects loaded physical scenes to preserve unsaved own
 - Keep existing route keys. A single sensitivity multiplier scales input before camera constraints. Preserve separate overview units. A configurable consecutive-window policy latches the reduced target for the process to avoid oscillation.
 - Request visible Android bars with Screen.fullScreen disabled at player startup. The serialized fullscreen default is retained because Unity rewrote it during import. The OS may still impose edge-to-edge behavior. Avoid native overrides.
 - Use a category list with pooled result-style buttons, optional icons and a tinted fallback chip. Back closes the list first. A route remains intact across settings and language changes. Endpoint editing still invalidates it.
+
+## M5.1 decisions
+
+Use 96 px transparent Material Symbols Rounded PNGs rasterized from the official 24 px SVG paths. This keeps uGUI independent from a vector package. Use the existing theme and static sliced sprites for radius and elevation. The approved 3D views, Inter assets and frame-rate policy are unchanged.
+
+Use one centered grab strip, one owner pointer and a midpoint snap without flinging. Scroll the inner body when capped. A sheet has no role during casual exploration. The directions pill opens destination mode with a second option to select the start first. Back dismisses a room preview and collapses an expanded sheet before leaving the floor. Search, settings and dialogs fade in with immediate dismissal. The new defaults are design choices for owner review. No commit or push until explicit visual approval.

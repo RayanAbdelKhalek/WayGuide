@@ -35,16 +35,33 @@ namespace WayGuide.Navigation
             }
             return hash.ToHashCode();
         }
-        public string Validate()
+        public string Validate() => Validate(null, out _);
+
+        // Only a request confined to one registered floor can omit unfinished levels.
+        // A complete building still considers connector detours in the shortest path.
+        private string Validate(FloorNavigation requestedFloor, out bool localOnly)
         {
+            localOnly = false;
             if (floors == null || floors.Length == 0 || connectors == null) return "Missing building navigation configuration.";
             var ids = new HashSet<string>(); var types = new HashSet<int>();
             foreach (var floor in floors)
             {
-                if (floor == null || !floor.Ready || !ids.Add(floor.Floor.Id) || !types.Add(floor.Surface.agentTypeID)) return "Missing baked floor or duplicate floor/query identity.";
+                if (!floor || !floor.Floor || string.IsNullOrWhiteSpace(floor.Floor.Id))
+                    return "Missing floor registration or identity.";
+                if (!ids.Add(floor.Floor.Id)) return $"Duplicate floor ID: {floor.Floor.Id}.";
+                if (!floor.Ready)
+                {
+                    if (!requestedFloor || floor == requestedFloor)
+                        return $"Navigation is not ready on {floor.Floor.DisplayName} ({floor.Floor.Id}).";
+                    localOnly = true;
+                    // Even an unbaked surface can conflict with a loaded floor's agent.
+                    if (!floor.Surface || !floor.Surface.isActiveAndEnabled || floor.Surface.agentTypeID == -1) continue;
+                }
+                if (!types.Add(floor.Surface.agentTypeID)) return $"Duplicate query agent on {floor.Floor.Id}.";
                 foreach (var surface in NavMeshSurface.activeSurfaces)
                     if (surface != floor.Surface && surface.agentTypeID == floor.Surface.agentTypeID) return "Another loaded surface shares this floor's query agent type.";
             }
+            if (localOnly) return null;
             ids.Clear();
             foreach (var c in connectors)
             {
@@ -72,10 +89,15 @@ namespace WayGuide.Navigation
         // Main-thread coroutine yields after a bounded number of native queries; no Unity API runs on a worker.
         public IEnumerator Calculate(NavigationEndpoint origin, NavigationEndpoint destination, ConnectorKind preference, Action<NavigationRoute, string> completed)
         {
-            ConfigurationError = Validate();
+            bool registered = floors != null && origin?.Floor && destination?.Floor &&
+                Array.IndexOf(floors, origin.Floor) >= 0 && Array.IndexOf(floors, destination.Floor) >= 0;
+            bool localOnly = false;
+            ConfigurationError = registered
+                ? Validate(origin.Floor == destination.Floor ? origin.Floor : null, out localOnly)
+                : "Missing or unregistered route endpoint floor.";
             if (ConfigurationError != null) { completed(null, ConfigurationError); yield break; }
-            int signature = Signature(), work = 0;
-            if (!cached || signature != cachedSignature)
+            int signature = localOnly ? 0 : Signature(), work = 0;
+            if (!localOnly && (!cached || signature != cachedSignature))
             {
                 // First create stable connector nodes and physical vertical costs, then native horizontal edges.
                 cached = false;
@@ -95,10 +117,13 @@ namespace WayGuide.Navigation
                 cachedSignature = signature; cached = true;
             }
             // Dynamic exits/entrances belong only to this request; never pollute the reusable fixed graph.
-            var nodes = new List<RouteNode>(fixedNodes); var edges = new List<RouteEdge>(fixedEdges);
+            // Never reuse connector nodes from a previously complete building for a local request.
+            var nodes = localOnly ? new List<RouteNode>() : new List<RouteNode>(fixedNodes);
+            var edges = localOnly ? new List<RouteEdge>() : new List<RouteEdge>(fixedEdges);
+            int endpointStart = nodes.Count;
             var starts = Resolve(origin, nodes); var goals = Resolve(destination, nodes);
             if (starts.Count == 0 || goals.Count == 0) { completed(null, "No valid entrance or starting position is available."); yield break; }
-            for (int i = fixedNodes.Count; i < nodes.Count; i++) for (int j = 0; j < i; j++)
+            for (int i = endpointStart; i < nodes.Count; i++) for (int j = 0; j < i; j++)
                 if (Horizontal(nodes, edges, i, j) && ++work % QueriesPerFrame == 0) yield return null;
             bool Allowed(RouteEdge e) => e.Connector == null || e.Connector.Kind == preference;
             var route = Dijkstra.Solve(nodes.Count, edges, starts, goals, Allowed);

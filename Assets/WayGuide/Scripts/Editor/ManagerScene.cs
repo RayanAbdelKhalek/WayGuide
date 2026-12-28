@@ -58,6 +58,7 @@ namespace WayGuide.Editor
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || !nav || !Directory || !view || view.Definition != building)
             { if (placement != Placement.None) CancelPlacement(); return; }
+            if (Event.current.type == EventType.Repaint) DrawQueryBounds();
             if (overlay && Event.current.type == EventType.Repaint) DrawOverlay();
             if (placement == Placement.None) return;
             if (!floor || !floor.Floor || !floor.Floor.PresentationRoot) { CancelPlacement(); return; }

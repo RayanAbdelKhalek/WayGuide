@@ -60,7 +60,7 @@ This is a strict requirement:
 
 ## Repository workflow
 
-- Current approved scope is M5 only. Approved M4 baseline is 46b65450f90312315c272e781e4a3c18e5489c40. Obtain explicit owner approval before M6 or any subsequent milestone.
+- Current approved scope is M5.1 only under Docs/Milestone51Brief.md. M5 baseline is 6db86fe05519a764f5316a8a332a0eba5b0fdecb. M5.1 requires explicit owner visual acceptance before any milestone commit or push. Obtain explicit owner approval before M6.
 - Read Docs/Requirements.md, Docs/Architecture.md, Docs/TechnicalDecisions.md and Docs/DevelopmentLog.md before work.
 - Inspect Git status and existing assets first. Preserve unrelated work and metadata. Never change Unity versions without approval.
 - Use Unity 6000.6.12f1, URP, C#, Android-first portrait and Windows development; all application features must work offline.
@@ -75,6 +75,10 @@ This is a strict requirement:
 - Commit only relevant verified milestone work, then push to configured main (owner authorization in Docs/Milestone4Brief.md continues automatic commit/push). Never force-push, rewrite published history, change remotes/authentication, or commit credentials/generated files. Preserve the owner Android compression change outside milestone commits.
 - Update the development log and testing evidence at each milestone. Stop at the assigned milestone boundary.
 
+
+## Map interface
+
+- Follow Docs/UIDesignGuide.md. Preserve measured safe-area and sheet clearance, test both scroll limits, inspect actual English and Turkish Unity renders and keep the design guide synchronized.
 
 ## Permanent readability and documentation standards
 

@@ -79,8 +79,10 @@ namespace WayGuide.Camera
         private void OnDisable() => Cancel();
         private void OnApplicationFocus(bool focused) { if (!focused) Cancel(); }
 
+        public bool SheetDragging { get; set; }
         private void Update()
         {
+            if (SheetDragging) return;
             int count = ReadTouches(out var first, out var second, out int firstId, out int secondId);
             IsTouchGesture = count > 0;
             var mouse = Mouse.current;

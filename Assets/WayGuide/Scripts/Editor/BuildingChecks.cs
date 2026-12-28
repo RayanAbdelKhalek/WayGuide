@@ -71,6 +71,7 @@ namespace WayGuide.Editor
             if (bounds.size.x <= 0 || bounds.size.z <= 0 || !float.IsFinite(bounds.size.sqrMagnitude)) Error(floor, "Correct framing bounds.");
             string issue = BakeProblem(f, nav);
             if (issue != null) { Error(f, issue); return; }
+            QueryBoundsAuthoring.TryCalculate(f, Vector3.zero, out _, out _, this);
             if (!f.Ready)
             { Error(f, "Bake the active surface with its assigned agent."); return; }
             // Sample actual source geometry using the runtime floor filter, including floors without rooms.

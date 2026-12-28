@@ -359,6 +359,42 @@ MonoBehaviour:
     m_Key: continueBoth
     m_Metadata:
       m_Items: []
+  - m_Id: 4233095293108224
+    m_Key: directions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828480
+    m_Key: shortError
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828481
+    m_Key: shortReady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828482
+    m_Key: shortFallback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828483
+    m_Key: journey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828484
+    m_Key: useRoom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4233095351828485
+    m_Key: liftLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4236391567261696
+    m_Key: chooseDestination
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4236391676313600
+    m_Key: chooseStart
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

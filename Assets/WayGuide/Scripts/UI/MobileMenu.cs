@@ -15,6 +15,7 @@ namespace WayGuide.UI
     {
         public GameObject welcome, settings, dialog;
         public Button accept;
+        public SwitchIndicator[] switches;
         public TMP_Text language, haptics, buildings, rooms, speed, style, motion, performance;
         public TMP_Text question, decision, english, turkish;
         private SceneFlow flow;
@@ -33,8 +34,13 @@ namespace WayGuide.UI
         {
             pendingTurkish = tr;
             accept.interactable = true;
-            english.text = tr ? "English" : "• English";
-            turkish.text = tr ? "• Türkçe" : "Türkçe";
+            Mark(english,!tr);
+            Mark(turkish,tr);
+        }
+        private static void Mark(TMP_Text option,bool selected)
+        {
+            option.transform.parent.Find("Check").gameObject.SetActive(selected);
+            option.transform.parent.GetComponent<Image>().color = selected ? Current.theme.tint : Current.theme.surface;
         }
         public void Continue()
         {
@@ -47,6 +53,7 @@ namespace WayGuide.UI
         {
             if (!flow || flow.Busy || !flow.Current.Gestures.enabled || flow.Current.CameraRig.Animating) return;
             flow.Current.SetInteraction(false);
+            flow.Current.Directory.CancelSheetDrag();
             settings.SetActive(true);
             Refresh();
         }
@@ -93,6 +100,7 @@ namespace WayGuide.UI
             else if (view is BuildingView building)
             {
                 var navigation = building.GetComponent<BuildingNavigation>();
+                if (navigation.presentation.HandleBack()) return;
                 if (navigation.Session.Mode != SelectionMode.None) navigation.Cancel();
                 else if (!building.IsOverview) building.ShowOverview();
                 else building.BackToCampus();
@@ -115,6 +123,7 @@ namespace WayGuide.UI
             speed.text = Current.Sensitivity.ToString("0.##") + "×";
             style.text = Text(Current.Style.ToString());
             motion.text = Toggle(Current.Motion);
+            foreach (var toggle in switches) toggle.Refresh();
             performance.text = Text("fps",Application.targetFrameRate);
         }
     }

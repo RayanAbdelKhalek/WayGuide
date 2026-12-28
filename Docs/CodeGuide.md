@@ -332,3 +332,27 @@ Buildings/BuildingView.Translate relabels the floor selector and world labels wi
 Core/FramePolicy.cs counts frames over unscaled time windows. An interruption clears incomplete evidence. A single slow window cannot lower the target. ApplicationBootstrap applies the decision and MobileMenu displays the target, which can differ from measured FPS.
 
 Back uses the Input System Escape key, including Android Back when delivered by Unity. Loading, camera animation and unconfirmed first launch guard the action. Priority is confirmation, settings, transition error, filter list, search, campus message or pending selection, floor to overview, overview to campus, then exit prompt. Only explicit Exit quits a player. The Editor stays open. Android may consume Back first to dismiss its keyboard.
+
+## M5.1 presentation walkthrough
+
+Open Assets/WayGuide/Scripts/UI. Start at NavigationSheet.Present. It reads the navigation session, determines whether this is browsing, room inspection, endpoint placement or route review, and exposes the corresponding saved actions. A room tap is a local preview. Only UseRoom changes the destination. A change to the session revision, calculation status or mode can change the default sheet state. A preference refresh leaves a user's expansion choice intact. The UI never calls the planner during a drag.
+
+SheetHandle sends uGUI drag events to BottomSheet. Begin captures one pointer, cancels map gestures and converts the press into SafeArea units. Move changes the bottom-anchored panel height. Release snaps to the nearer state. The body scrolls separately. PointerGestures ignores input owned by the handle, then waits for release. FloorRail uses whatever vertical room remains above the sheet. OverlayFade uses unscaled time. SwitchIndicator communicates state by knob position.
+
+In Buildings/OverviewLayout, each corner has camera-space height y, depth z and floor offset h. With distance d, scroll s and tangent t of half the vertical field of view, its normalized height is 0.5 + (y + h - s) / (2t(d + z)). Solve for s at the measured lower and upper boundaries to obtain the two limits. The lower limit uses the smallest allowable scroll across corners, the upper limit the largest. The separation pass checks a conservative interval. BuildingView.FitOverview only updates the limits when the visible rectangle changes. Cached corners avoid repeated mesh work. Individual views use the area when framing and preserve manual controls afterward. This leaves touch coordinates and navigation coordinates independent of the UI.
+
+### M5.1 confirmation and framing
+
+DirectoryPanel.ShowPreview binds the selected row to separate plain TMP fields and refreshes them on language changes. The view still owns the pending selection until Confirm. Editing the query switches back to pooled results.
+
+MapCamera.Frame offsets the initial aim horizontally for the active individual-floor rail. For a corner at local depth z, perspective uses distance + z. Subtracting the target center slope times z before fitting accounts for the different projection of near and far corners. The lateral offset leaves focus height and pointer projection intact. No continuous camera correction runs during gestures.
+
+### Floor selector synchronization
+
+BuildingView.SelectedFloor owns selection. RebuildSelector binds each generated button to FloorPresentation.Id and reapplies selection after binding. SelectFloor activates the controls before RefreshSelection so the first ThemeBinding.Awake cannot overwrite the highlight. Overview clears selection. The label, model, directory and button paths converge on SelectFloor. Settings and Search preserve the underlying controls. No extra Inspector settings are required.
+
+### Same-floor routing while adding levels
+
+RoutePlanner.Validate() still checks the entire building. Calculate first checks that both endpoints belong to the registered floors. For two endpoints on one ready floor, an unfinished sibling selects a request-local graph without connector nodes. The same Resolve, Horizontal, FloorNavigation.TryPath and Dijkstra steps still choose among all entrances. Cached connector edges stay out of this request. A fully ready building keeps the complete graph, including possible detours. Cross-floor requests still require full validation.
+
+Missing or duplicate floor IDs and conflicts with active query agents remain errors. A failed request reports its internal reason once in the Editor or a Development Build. The sheet keeps its localized message. For an unfinished building, use Validate floor for each pilot floor and Validate building before testing across levels.
